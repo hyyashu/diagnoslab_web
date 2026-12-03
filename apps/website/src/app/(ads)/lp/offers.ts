@@ -17,6 +17,8 @@ import { packageDetails, type TestProfile } from "../../(site)/packages/details"
 
 export type LpFact = { label: string; value: string };
 
+export type LpScan = { title: string; description: string; preparation: string };
+
 export type LpOffer = {
   slug: string;
   /* Short line above the headline. */
@@ -38,7 +40,10 @@ export type LpOffer = {
   /* Popular tests with prices, for broad campaigns with no single offer. */
   priceList?: { title: string; price: number; originalPrice: number }[];
   /* Scans with what they check and how to prepare (ultrasound pages). */
-  scans?: { title: string; description: string; preparation: string }[];
+  scans?: LpScan[];
+  /* The same, split under subheadings. Used instead of `scans` when set;
+     a group with no scans is not shown. */
+  scanGroups?: { title: string; scans: LpScan[] }[];
   /* What the call-back form sends as the lead's contact topic. */
   topic: string;
   /* Done at the Sakchi lab, not at home: shows "Visit us" instead of the
@@ -183,6 +188,94 @@ const pregnancyScanOffers: LpOffer[] = pregnancyScans.map((s) => ({
   topic: s.title,
 }));
 
+/* The /lp/ultrasound/ scan list in three groups. Descriptions and prep
+   come from data/ultrasoundScans.json; a scan only this page lists can be
+   written inline as { title, description, preparation }. */
+const usgScan = (id: string): LpScan => {
+  const s = ultrasoundScans.find((x) => x.id === id) ?? pregnancyScans.find((x) => x.id === id);
+  if (!s) throw new Error(`Unknown ultrasound scan: ${id}`);
+  return { title: s.title, description: s.description, preparation: s.preparation };
+};
+
+const ultrasoundScanGroups: LpOffer["scanGroups"] = [
+  {
+    title: "General cases",
+    scans: [
+      {
+        title: "Whole Abdomen",
+        description:
+          "Checks the liver, gallbladder, pancreas, spleen, kidneys and bladder in one scan, plus the uterus and ovaries in women or the prostate in men.",
+        preparation: "6–8 hours fasting, and come with a full bladder",
+      },
+      {
+        title: "Upper Abdomen",
+        description:
+          "Looks at the liver, gallbladder, bile ducts, pancreas and spleen for stones, fatty liver, swelling or upper abdominal pain.",
+        preparation: "6–8 hours fasting recommended",
+      },
+      {
+        title: "Lower Abdomen",
+        description:
+          "Looks at the bladder, and the uterus and ovaries in women or the prostate in men, for lower abdominal pain or urinary problems.",
+        preparation: "Drink water and hold bladder before scan",
+      },
+      usgScan("kub"),
+    ],
+  },
+  {
+    title: "Obstetrics & gynaecology cases",
+    scans: [
+      usgScan("nt-scan"),
+      {
+        title: "Anomaly Scan (Single & Twins)",
+        description:
+          "The detailed scan at 18–22 weeks that checks the baby's brain, spine, heart, face, limbs and organs, along with the placenta and amniotic fluid. For twins, each baby is checked.",
+        preparation: "No fasting. Bring your earlier scan reports",
+      },
+      usgScan("growth-scan"),
+      { ...usgScan("doppler-scan"), title: "Fetal Doppler" },
+      {
+        title: "Fetal Well-being",
+        description:
+          "A late-pregnancy check of the baby's movements, breathing, muscle tone and amniotic fluid, when your doctor wants to confirm the baby is doing well.",
+        preparation: "No special preparation needed",
+      },
+      {
+        title: "Follicular Study",
+        description:
+          "A series of scans across your cycle that track how the eggs (follicles) grow and when you ovulate, for fertility planning or treatment.",
+        preparation: "Start on the cycle day your doctor advises",
+      },
+      {
+        title: "TVS (Transvaginal Scan)",
+        description:
+          "An internal scan for a close view of the uterus, its lining and the ovaries, for irregular periods, pelvic pain, PCOS, fibroids or cysts.",
+        preparation: "Empty your bladder before the scan",
+      },
+      usgScan("pelvic"),
+    ],
+  },
+  {
+    title: "Special cases",
+    scans: [
+      usgScan("thyroid"),
+      usgScan("breast"),
+      {
+        title: "Carotid Doppler",
+        description:
+          "Checks blood flow in the carotid arteries of the neck for narrowing or plaque, often advised for dizziness, high blood pressure or stroke risk.",
+        preparation: "No special preparation needed",
+      },
+      {
+        title: "Limb Doppler (Upper / Lower)",
+        description:
+          "Checks blood flow in the arteries and veins of the arms or legs, for clots, varicose veins, swelling, or leg pain on walking.",
+        preparation: "No special preparation needed",
+      },
+    ],
+  },
+];
+
 /* Hand-written campaigns. Add new ones here. */
 const campaigns: LpOffer[] = [
   {
@@ -220,7 +313,7 @@ const campaigns: LpOffer[] = [
     metaTitle: "Ultrasound (USG) in Jamshedpur",
     metaDescription:
       "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report on WhatsApp in 1–2 hours. Monday to Saturday.",
-    scans: ultrasoundScans,
+    scanGroups: ultrasoundScanGroups,
     topic: "Ultrasound",
   },
   ...pregnancyScanOffers,

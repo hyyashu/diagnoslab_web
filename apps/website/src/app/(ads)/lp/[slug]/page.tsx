@@ -9,7 +9,7 @@ import FindUsPanel from "@/components/sections/findUsPanel";
 import { shell } from "@/components/ui/shell";
 import { PHONE_DISPLAY, PHONE_HREF, ULTRASOUND_HOURS_DISPLAY, whatsappHref } from "@/lib/contact";
 import { discountPct, rupees } from "@/lib/format";
-import { getOffer, getOffers, type LpOffer } from "../offers";
+import { getOffer, getOffers, type LpOffer, type LpScan } from "../offers";
 
 /* One template for every paid landing page; see ../offers.ts for where
    each page's content comes from. */
@@ -179,24 +179,44 @@ function Hero({ offer, wa }: { offer: LpOffer; wa: string }) {
   );
 }
 
+function ScanCards({ scans, one, heading: Heading }: { scans: LpScan[]; one?: boolean; heading: "h3" | "h4" }) {
+  return (
+    <ul className={`grid gap-3 ${one ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+      {scans.map((s) => (
+        <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-dl-bg p-5">
+          <Heading className="text-base font-bold text-dl-ink">{s.title}</Heading>
+          <p className="text-[13.5px] leading-normal text-dl-ink-2">{s.description}</p>
+          <p className="mt-auto pt-1 text-[12.5px] font-semibold text-dl-red">Prep: {s.preparation}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Scans({ offer }: { offer: LpOffer }) {
-  if (!offer.scans?.length) return null;
-  const one = offer.scans.length === 1;
+  const groups = offer.scanGroups?.filter((g) => g.scans.length);
+  if (!groups?.length && !offer.scans?.length) return null;
+  const one = !groups && offer.scans?.length === 1;
   return (
     <section aria-labelledby="scans-heading" className="bg-white py-10 md:py-16">
       <div className={`${shell} flex flex-col gap-6`}>
         <h2 id="scans-heading" className="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
           {one ? "About the scan" : "Scans we do"}
         </h2>
-        <ul className={`grid gap-3 ${one ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
-          {offer.scans.map((s) => (
-            <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-dl-bg p-5">
-              <h3 className="text-base font-bold text-dl-ink">{s.title}</h3>
-              <p className="text-[13.5px] leading-normal text-dl-ink-2">{s.description}</p>
-              <p className="mt-auto pt-1 text-[12.5px] font-semibold text-dl-red">Prep: {s.preparation}</p>
-            </li>
-          ))}
-        </ul>
+        {groups?.length ? (
+          <div className="flex flex-col gap-8 md:gap-10">
+            {groups.map((g) => (
+              <div key={g.title} className="flex flex-col gap-3.5">
+                <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-dl-ink md:text-xl">
+                  {g.title}
+                </h3>
+                <ScanCards scans={g.scans} heading="h4" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ScanCards scans={offer.scans ?? []} one={one} heading="h3" />
+        )}
         {offer.notice && <p className="text-xs leading-normal text-dl-muted">{offer.notice}</p>}
       </div>
     </section>
