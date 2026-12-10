@@ -3,6 +3,7 @@ import { PCPNDT_NOTICE } from "@/lib/contact";
 import { labTestsFaq, packagesFaq, ultrasoundFaq, type FaqItem } from "@/lib/faq";
 import { discountPct, isNoFasting, isOvernightFast, reportLabel, rupees } from "@/lib/format";
 import { packageDetails, type TestProfile } from "../../(site)/packages/details";
+import type { LpPhoto } from "./gallery";
 
 /* Every paid landing page is one of these. /lp/<slug>/ exists for:
    1. each campaign written below (its own headline and copy), then
@@ -34,6 +35,8 @@ export type LpOffer = {
   /* Selling points shown next to the rating, under the headline, so they
      are on the first screen on phones. */
   highlights?: string[];
+  /* The one selling point that gets its own callout under the headline. */
+  spotlight?: { title: string; text: string };
   /* "What's included"": test groups with counts, or plain test names. */
   profiles?: TestProfile[];
   includes?: string[];
@@ -44,8 +47,13 @@ export type LpOffer = {
   /* The same, split under subheadings. Used instead of `scans` when set;
      a group with no scans is not shown. */
   scanGroups?: { title: string; scans: LpScan[] }[];
+  /* Photo slider under the hero. */
+  gallery?: { title: string; photos: LpPhoto[] };
   /* What the call-back form sends as the lead's contact topic. */
   topic: string;
+  /* Optional "Which scan?" choices in the call-back form. The lead's topic
+     becomes "<topic>: <choice>", e.g. "Ultrasound: Doppler scan". */
+  formChoices?: string[];
   /* Done at the Sakchi lab, not at home: shows "Visit us" instead of the
      home collection steps. */
   atLab?: boolean;
@@ -96,7 +104,7 @@ function packageOffer(slug: string, over: Partial<LpOffer> = {}): LpOffer | unde
   const name = d?.headline ?? packageName(p.slug, p.title);
   return {
     slug: p.slug,
-    eyebrow: "NABL & ISO accredited lab · Since 2009",
+    eyebrow: "NABL & ISO accredited lab · Since 2010",
     title: `${name} in Jamshedpur`,
     subtitle: `${p.description || "One blood sample, collected at home or at our Sakchi lab."} Your report reaches your WhatsApp.`,
     metaTitle: `${name} in Jamshedpur at ${rupees(p.price)}`,
@@ -128,7 +136,7 @@ function testOffer(slug: string, over: Partial<LpOffer> = {}): LpOffer | undefin
   if (!t) return undefined;
   return {
     slug: t.slug,
-    eyebrow: "NABL & ISO accredited lab · Since 2009",
+    eyebrow: "NABL & ISO accredited lab · Since 2010",
     title: `${t.title} in Jamshedpur`,
     subtitle: "Book a home sample collection or walk in at our Sakchi lab. Your report reaches your WhatsApp.",
     metaTitle: `${t.title} in Jamshedpur at ${rupees(t.price)}`,
@@ -159,15 +167,20 @@ const POPULAR_TESTS = [
   "creatinine",
 ];
 
-/* The radiologist and report time are highlights under the headline. */
+/* The radiologist is the spotlight under the headline; the report time
+   sits with the other facts. */
 const usgFacts: LpFact[] = [
+  { label: "Report", value: "In 1–2 hours" },
   { label: "Days", value: "Mon–Sat" },
-  { label: "Where", value: "Sakchi lab" },
+  { label: "Where", value: "Sakchi" },
 ];
 
 const usgBase = {
   facts: usgFacts,
-  highlights: ["Female MD radiologist", "Report in 1–2 hours"],
+  spotlight: {
+    title: "Female MD radiologist",
+    text: "Your scan is done by a lady doctor, for comfort in pregnancy, TVS and breast scans.",
+  },
   atLab: true,
   homeCollection: false,
   notice: PCPNDT_NOTICE,
@@ -291,7 +304,7 @@ const campaigns: LpOffer[] = [
       homeCollectionFact,
       { label: "Reports", value: "Mostly same day" },
       { label: "Lab", value: "NABL & ISO" },
-      { label: "Since", value: "2009" },
+      { label: "Since", value: "2010" },
     ],
     priceList: POPULAR_TESTS.map((s) => getTestBySlug(s))
       .filter((t) => t !== undefined)
@@ -307,14 +320,26 @@ const campaigns: LpOffer[] = [
   {
     ...usgBase,
     slug: "ultrasound",
-    eyebrow: "Trusted in Jamshedpur since 2009",
+    eyebrow: "Trusted in Jamshedpur since 2010",
     title: "Ultrasound (USG) in Sakchi, Jamshedpur",
     subtitle: "Abdomen, pelvis, pregnancy, KUB, thyroid and breast scans.",
     metaTitle: "Ultrasound (USG) in Jamshedpur",
     metaDescription:
-      "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report on WhatsApp in 1–2 hours. Monday to Saturday.",
+      "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report in 1–2 hours. Monday to Saturday.",
     scanGroups: ultrasoundScanGroups,
+    /* Photos live in public/images/ultrasound/ as 900px-wide WebP; the
+       slider shows them portrait (3:4). */
+    gallery: {
+      title: "Inside our Sakchi centre",
+      photos: [
+        { src: "/images/ultrasound/usg-room.webp", alt: "Ultrasound scan room at Diagnos Lab, Sakchi" },
+        { src: "/images/ultrasound/usg-machine.webp", alt: "GE ultrasound machine in the scan room" },
+        { src: "/images/ultrasound/waiting-area.webp", alt: "Reception and waiting area" },
+        { src: "/images/ultrasound/entrance.webp", alt: "Diagnos Lab entrance, Sakchi" },
+      ],
+    },
     topic: "Ultrasound",
+    formChoices: ["Abdomen", "Pregnancy scan (any)", "Doppler scan", "Breast scan", "Not sure"],
   },
   ...pregnancyScanOffers,
   ...[

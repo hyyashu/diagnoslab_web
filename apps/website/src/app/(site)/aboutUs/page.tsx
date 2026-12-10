@@ -11,9 +11,9 @@ import { generalFaq } from "@/lib/faq";
 import { pageUrl, ogDefaults } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "About Us | Diagnostic Centre in Jamshedpur Since 2009",
+  title: "About Us | Diagnostic Centre in Jamshedpur Since 2010",
   description:
-    "Diagnos Lab, Sakchi: Jamshedpur's trusted diagnostic centre since 2009. NABL and ISO certified, rated 4.9 from 2,700+ Google reviews.",
+    "Diagnos Lab, Sakchi: Jamshedpur's trusted diagnostic centre since 2010. NABL and ISO certified, rated 4.9 from 2,700+ Google reviews.",
   keywords: [
     "About Diagnos Lab",
     "Best Diagnostic Center Jamshedpur",

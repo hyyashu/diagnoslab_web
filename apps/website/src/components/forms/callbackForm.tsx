@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ArrowRight, ChevronDown, Lock } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { FieldError, leadIntent, useLeadForm } from "@/components/forms/useLeadForm";
-
 type CallbackFormProps = {
   title?: string;
   /* Pass "" to hide the line. */
@@ -18,8 +17,14 @@ type CallbackFormProps = {
      Service select. */
   needs?: string[];
   note?: string;
-  /* Sent with the lead when there is no Service select. */
+  /* Sent with the lead when there is no Service select, or nothing is
+     chosen in it. */
   service?: string;
+  /* Put before the chosen service in the lead's topic, e.g. "Ultrasound"
+     gives "Ultrasound: Not sure". */
+  servicePrefix?: string;
+  /* Give a second form on the same page its own id. */
+  id?: string;
 };
 
 /* DL.pen "Call Back Card". The chosen service, else the page's own, is
@@ -33,13 +38,16 @@ export default function CallbackForm({
   needs,
   note = "We never share your number.",
   service: fixedService,
+  servicePrefix,
+  id = "enquiry-form",
 }: CallbackFormProps) {
   const [service, setService] = useState("");
   const { nameInput, phoneInput, nameError, phoneError, submitting, submitted, error, handleSubmit } = useLeadForm();
 
   const onSubmit = handleSubmit(
     () => {
-      const topic = service || fixedService || "Something else";
+      const chosen = service && servicePrefix ? `${servicePrefix}: ${service}` : service;
+      const topic = chosen || fixedService || "Something else";
       return {
         source: { contact_topic: topic },
         intent: leadIntent({ homeCollection: topic === "Home collection" }),
@@ -54,7 +62,7 @@ export default function CallbackForm({
 
   return (
     <div
-      id="enquiry-form"
+      id={id}
       className="flex flex-col gap-4 rounded-3xl border border-dl-line bg-white p-4 shadow-[0_20px_50px_rgba(22,24,29,0.08)] md:gap-5 md:p-7"
     >
       <div className="flex flex-col gap-1.5">

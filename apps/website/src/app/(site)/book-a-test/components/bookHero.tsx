@@ -26,7 +26,7 @@ export default function BookHero() {
           <div className="flex flex-col gap-2.5 md:gap-5">
             <p className="inline-flex w-fit items-center gap-2 rounded-full border border-dl-line bg-white py-1 pl-2.5 pr-3 text-xs font-semibold text-dl-ink-2 md:py-[7px] md:pr-3.5 md:text-[13px]">
               <span className="size-[7px] rounded-full bg-dl-green md:size-2" aria-hidden />
-              NABL &amp; ISO accredited lab · Since 2009
+              NABL &amp; ISO accredited lab · Since 2010
             </p>
             <h1 className="font-display text-[27px] font-extrabold leading-[1.12] tracking-[-0.03em] text-dl-ink md:text-[40px] xl:text-[46px] xl:leading-[1.08]">
               Book a test in Jamshedpur

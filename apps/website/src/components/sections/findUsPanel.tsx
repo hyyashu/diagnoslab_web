@@ -18,6 +18,8 @@ type FindUsPanelProps = {
   currentArea?: string;
   /* Replaces "Open every day" (ultrasound runs Mon–Sat). */
   hours?: { title: string; text: string };
+  /* Replaces the main call number (paid landing pages have their own). */
+  phone?: { text: string; href: string };
 };
 
 const sakchi = { title: "Diagnos Lab", text: ADDRESS_DISPLAY, directionsHref: DIRECTIONS_HREF, mapSrc: MAP_EMBED_SRC };
@@ -33,13 +35,14 @@ export default function FindUsPanel({
   areasHeading = "HOME COLLECTION ACROSS JAMSHEDPUR",
   currentArea,
   hours = { title: "Open every day", text: HOURS_DISPLAY },
+  phone = { text: PHONE_DISPLAY, href: PHONE_HREF },
 }: FindUsPanelProps) {
   const details = [
     { icon: MapPin, title: centre.title, text: centre.text },
     /* The nearby localities only describe the Sakchi lab. */
-    ...(centre.mapSrc === MAP_EMBED_SRC ? [{ icon: Landmark, title: "Nearby", text: `Near ${NEARBY_AREAS.join(", ")}` }] : []),
+    ...(centre.mapSrc === MAP_EMBED_SRC ? [{ icon: Landmark, title: "Nearby", text: NEARBY_AREAS.join(" / ") }] : []),
     { icon: Clock3, title: hours.title, text: hours.text },
-    { icon: Phone, title: "Call", text: PHONE_DISPLAY, href: PHONE_HREF },
+    { icon: Phone, title: "Call", text: phone.text, href: phone.href },
     { icon: MessageCircle, title: "WhatsApp", text: WHATSAPP_DISPLAY, href: WHATSAPP_HREF },
   ];
 

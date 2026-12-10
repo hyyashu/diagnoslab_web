@@ -1,7 +1,7 @@
 import { Phone, Star } from "lucide-react";
 import Logo from "@/components/ui/logo";
 import { shell } from "@/components/ui/shell";
-import { ADDRESS_DISPLAY, HOURS_DISPLAY, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+import { ADDRESS_DISPLAY, HOURS_DISPLAY, LP_PHONE_DISPLAY as PHONE_DISPLAY, LP_PHONE_HREF as PHONE_HREF } from "@/lib/contact";
 
 /* Chrome for paid landing pages: no site nav, so every click goes to a
    call, WhatsApp or the call-back form. Calls and WhatsApp are real tel:

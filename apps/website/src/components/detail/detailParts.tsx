@@ -149,7 +149,7 @@ function PriceBlock({ item, discount }: { item: BookingItem; discount: number })
 function BookingInfo({ reportLine }: { reportLine: string }) {
   const benefits: { icon: LucideIcon; text: string }[] = [
     { icon: MessageCircle, text: reportLine },
-    { icon: BadgeCheck, text: "Accurate diagnostics since 2009" },
+    { icon: BadgeCheck, text: "Accurate diagnostics since 2010" },
   ];
   return (
     <>

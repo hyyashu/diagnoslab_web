@@ -11,7 +11,7 @@ export default function ScanDetail({ scan }: { scan: PregnancyScan }) {
   const glance = [
     { icon: CalendarClock, label: "When", value: scan.timing },
     { icon: Clock3, label: "Scan time", value: scan.duration },
-    { icon: FileCheck, label: "Report", value: "1–2 hours, sent to your WhatsApp automatically" },
+    { icon: FileCheck, label: "Report", value: "Usually ready in 1–2 hours" },
   ];
 
   return (

@@ -3,6 +3,12 @@ export const PHONE_E164 = "+918404802214";
 export const PHONE_DISPLAY = "+91 84048 02214";
 export const PHONE_HREF = `tel:${PHONE_E164}`;
 
+/* Paid landing pages (/lp/) show this call number instead, everywhere on
+   the page, so their calls are kept apart from the main line. */
+export const LP_PHONE_E164 = "+919031052505";
+export const LP_PHONE_DISPLAY = "+91 90310 52505";
+export const LP_PHONE_HREF = `tel:${LP_PHONE_E164}`;
+
 /* WhatsApp is on its own number, separate from the call line. */
 export const WHATSAPP_E164 = "+919031052505";
 export const WHATSAPP_DISPLAY = "+91 90310 52505";
@@ -31,9 +37,9 @@ export const HOURS_DISPLAY = "Mon–Sun, 7:30 AM – 7:30 PM";
 /* Ultrasound needs the radiologist, who is not in on Sundays. */
 export const ULTRASOUND_HOURS_DISPLAY = "Mon–Sat, 7:30 AM – 7:30 PM";
 
-/* Localities right around the Sakchi lab, shown as "Near …". Add more as
-   needed. */
-export const NEARBY_AREAS = ["Sakchi", "Ambagan"];
+/* Landmarks right around the Sakchi lab, shown under "Nearby" in the
+   Find us panel. Add more as needed. */
+export const NEARBY_AREAS = ["Agrasen Bhawan", "Belgian Waffle", "PF Office", "Bengal Club", "Yes Bank"];
 
 /* Required by the PC-PNDT Act wherever pregnancy ultrasound is done. */
 export const PCPNDT_NOTICE =

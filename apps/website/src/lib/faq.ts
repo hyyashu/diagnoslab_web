@@ -107,11 +107,6 @@ export const ultrasoundFaq: FaqItem[] = [
     answer:
       "A gel is applied to the skin and a probe is moved over the area being examined. The scan usually takes 15–30 minutes.",
   },
-  {
-    question: "Can I get my ultrasound report on WhatsApp?",
-    answer: byQuestion("Can I get my reports on WhatsApp?"),
-    desktopOnly: true,
-  },
 ];
 
 const reuse = (question: string, from = question, extra: Partial<FaqItem> = {}): FaqItem => ({

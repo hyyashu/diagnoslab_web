@@ -97,7 +97,7 @@ export default function Footer() {
           <div className="flex flex-col gap-3.5 md:gap-[18px]">
             <Logo tone="dark" className="self-start" />
             <p className="text-[13px] leading-relaxed text-white/[0.88] md:text-sm">
-              Accurate diagnostics since 2009. Pathology, ultrasound, X-ray, ECG, ECHO and PFT under one roof in Jamshedpur.
+              Accurate diagnostics since 2010. Pathology, ultrasound, X-ray, ECG, ECHO and PFT under one roof in Jamshedpur.
             </p>
             <ul className="hidden gap-2 md:flex">
               {[

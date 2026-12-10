@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, Check, MessageCircle, Phone, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, MessageCircle, Phone, UserRound, X } from "lucide-react";
 import { FieldError, leadIntent, topicValue, useLeadForm } from "@/components/forms/useLeadForm";
 import { PHONE_HREF, WHATSAPP_HREF } from "@/lib/contact";
 import { rupees } from "@/lib/format";
@@ -18,19 +18,49 @@ type ContactSheetProps = {
      the top, and the card's lead metadata. */
   item?: { name: string; price?: number; originalPrice?: number };
   sourceData?: Record<string, unknown>;
+  /* The Call now / WhatsApp buttons' links (paid landing pages have their
+     own call number). The WhatsApp link can follow the `choice`. */
+  phoneHref?: string;
+  whatsappHref?: string | ((choice: string) => string);
+  /* An optional "Which scan?" select, set to `initial`, in place of the
+     item box. The chosen option goes in the lead's source under
+     `sourceKey`, after `prefix` ("Ultrasound: NT Scan"). */
+  choice?: SheetChoice;
+};
+
+export type SheetChoice = {
+  label: string;
+  groups: { title: string; options: string[] }[];
+  /* Options after the groups, e.g. "Not sure". */
+  extra?: string[];
+  initial: string;
+  sourceKey: string;
+  prefix?: string;
 };
 
 type SheetProps = Required<Pick<ContactSheetProps, "onClose">> & {
   initialTopic: ContactTopic;
   item?: ContactSheetProps["item"];
   sourceData?: ContactSheetProps["sourceData"];
+  phoneHref: string;
+  whatsappHref: NonNullable<ContactSheetProps["whatsappHref"]>;
+  choice?: SheetChoice;
 };
 
 /* DL.pen "Contact Pop-up (Mobile)": a bottom sheet with call / WhatsApp
    shortcuts and a callback form. On desktop the same content sits in a
    centred card. The topic travels in `source`, like the radiology
    form's service. */
-export default function ContactSheet({ isOpen, onClose, topic: initialTopic = "Book a test", item, sourceData }: ContactSheetProps) {
+export default function ContactSheet({
+  isOpen,
+  onClose,
+  topic: initialTopic = "Book a test",
+  item,
+  sourceData,
+  phoneHref = PHONE_HREF,
+  whatsappHref = WHATSAPP_HREF,
+  choice,
+}: ContactSheetProps) {
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -61,15 +91,25 @@ export default function ContactSheet({ isOpen, onClose, topic: initialTopic = "B
         aria-hidden
       />
       {/* Remounted on every open, so each visit starts with a clean form. */}
-      <Sheet onClose={onClose} initialTopic={initialTopic} item={item} sourceData={sourceData} />
+      <Sheet
+        onClose={onClose}
+        initialTopic={initialTopic}
+        item={item}
+        sourceData={sourceData}
+        phoneHref={phoneHref}
+        whatsappHref={whatsappHref}
+        choice={choice}
+      />
     </div>
   );
 }
 
-function Sheet({ onClose, initialTopic, item, sourceData }: SheetProps) {
+function Sheet({ onClose, initialTopic, item, sourceData, phoneHref, whatsappHref, choice }: SheetProps) {
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const [topic, setTopic] = useState<ContactTopic>(initialTopic);
+  const [chosen, setChosen] = useState(choice?.initial ?? "");
+  const waHref = typeof whatsappHref === "function" ? whatsappHref(chosen) : whatsappHref;
   const { nameInput, phoneInput, nameError, phoneError, submitting, submitted, error, handleSubmit } = useLeadForm();
 
   // Desktop only: on phones the keyboard would cover the sheet before
@@ -80,7 +120,15 @@ function Sheet({ onClose, initialTopic, item, sourceData }: SheetProps) {
 
   const homeCollection = topic === "Home collection";
   const onSubmit = handleSubmit(() => ({
-    source: { ...sourceData, contact_topic: topicValue(topic) },
+    source: {
+      ...sourceData,
+      /* Optional: left empty, the lead says just the prefix ("Ultrasound"). */
+      ...(choice &&
+        (chosen || choice.prefix) && {
+          [choice.sourceKey]: chosen && choice.prefix ? `${choice.prefix}: ${chosen}` : chosen || choice.prefix,
+        }),
+      contact_topic: topicValue(topic),
+    },
     intent: leadIntent({ homeCollection, booking: !!item }),
   }));
 
@@ -120,7 +168,7 @@ function Sheet({ onClose, initialTopic, item, sourceData }: SheetProps) {
         </button>
       </div>
 
-      {item && (
+      {item && !choice && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-dl-bg px-3.5 py-2.5">
           <span className="text-[14.5px] font-bold leading-snug text-dl-ink">{item.name}</span>
           {typeof item.price === "number" && item.price > 0 && (
@@ -136,14 +184,14 @@ function Sheet({ onClose, initialTopic, item, sourceData }: SheetProps) {
 
       <div className="grid grid-cols-2 gap-2.5">
         <a
-          href={PHONE_HREF}
+          href={phoneHref}
           className="flex h-[46px] items-center justify-center gap-2 rounded-xl border border-dl-red/20 bg-dl-red-soft text-[14.5px] font-bold text-dl-red"
         >
           <Phone className="size-[17px]" aria-hidden />
           Call now
         </a>
         <a
-          href={WHATSAPP_HREF}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-[46px] items-center justify-center gap-2 rounded-xl border border-dl-green/20 bg-dl-green/[0.08] text-[14.5px] font-bold text-dl-green"
@@ -203,6 +251,40 @@ function Sheet({ onClose, initialTopic, item, sourceData }: SheetProps) {
               </span>
               <FieldError message={phoneError} />
             </label>
+
+            {choice && (
+              <label className="flex flex-col gap-1.5">
+                <span className={label}>
+                  {choice.label} <span className="font-normal text-dl-muted">(optional)</span>
+                </span>
+                <span className={`${input} relative`}>
+                  <select
+                    value={chosen}
+                    onChange={(e) => setChosen(e.target.value)}
+                    className={`min-w-0 flex-1 appearance-none bg-transparent pr-7 text-[15px] outline-none ${
+                      chosen ? "font-medium text-dl-ink" : "text-dl-muted"
+                    }`}
+                  >
+                    <option value="">Select a scan</option>
+                    {choice.groups.map((g) => (
+                      <optgroup key={g.title} label={g.title}>
+                        {g.options.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                    {choice.extra?.map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 size-4 text-dl-ink-2" aria-hidden />
+                </span>
+              </label>
+            )}
 
             {!item && (
               <fieldset className="flex flex-col">

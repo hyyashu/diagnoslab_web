@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarCheck, Check, MessageCircle, Phone, Star } from "lucide-react";
+import { CalendarCheck, Check, MessageCircle, Phone, Star, UserRound } from "lucide-react";
 import CallbackForm from "@/components/forms/callbackForm";
 import CollectionSteps from "@/components/home/collectionSteps";
 import PatientReviews from "@/components/sections/patientReviews";
 import FAQAccordion from "@/components/sections/faq";
 import FindUsPanel from "@/components/sections/findUsPanel";
 import { shell } from "@/components/ui/shell";
-import { PHONE_DISPLAY, PHONE_HREF, ULTRASOUND_HOURS_DISPLAY, whatsappHref } from "@/lib/contact";
+import {
+  LP_PHONE_DISPLAY as PHONE_DISPLAY,
+  LP_PHONE_HREF as PHONE_HREF,
+  PHONE_DISPLAY as MAIN_PHONE_DISPLAY,
+  ULTRASOUND_HOURS_DISPLAY,
+  whatsappHref,
+} from "@/lib/contact";
 import { discountPct, rupees } from "@/lib/format";
+import BookScanButton from "../bookScanButton";
+import Gallery from "../gallery";
 import { getOffer, getOffers, type LpOffer, type LpScan } from "../offers";
+
+/* Replaces the panel's "Sakchi, Jugsalai and Adityapur" walk-in line on
+   ultrasound pages: scans are done at Sakchi only. */
+const AT_LAB_LINE = "Ultrasound is done at our Sakchi centre only.";
 
 /* One template for every paid landing page; see ../offers.ts for where
    each page's content comes from. */
@@ -41,26 +53,43 @@ export default async function LandingPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <Hero offer={offer} wa={wa} />
+      {offer.gallery && <Gallery title={offer.gallery.title} photos={offer.gallery.photos} />}
       <Scans offer={offer} />
+      <ScansForm offer={offer} />
       <Included offer={offer} />
       <PriceList offer={offer} />
+      {/* Scan pages: reviews, then where to come. Home collection pages:
+          how collection works, then reviews. */}
       {offer.atLab ? (
-        <FindUsPanel tone="muted" hours={{ title: "Ultrasound hours", text: ULTRASOUND_HOURS_DISPLAY }} />
+        <>
+          <Reviews />
+          <FindUsPanel
+            tone="muted"
+            subtitle={AT_LAB_LINE}
+            mobileSubtitle={AT_LAB_LINE}
+            hours={{ title: "Ultrasound hours", text: ULTRASOUND_HOURS_DISPLAY }}
+            phone={{ text: PHONE_DISPLAY, href: PHONE_HREF }}
+          />
+        </>
       ) : (
-        <CollectionSteps />
+        <>
+          <CollectionSteps />
+          <Reviews />
+        </>
       )}
-      <PatientReviews tone="muted" subtitle="Real Google reviews from patients across Jamshedpur" />
       <FAQAccordion
         title="Questions before you book?"
-        items={offer.faq}
+        items={offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE_DISPLAY, PHONE_DISPLAY) }))}
         intro="Not sure which test to book? Message us on WhatsApp, share your prescription and we'll help."
         whatsapp={wa}
       />
-      <ClosingCta wa={wa} />
+      <ClosingCta wa={wa} atLab={offer.atLab} />
       <MobileBar wa={wa} />
     </>
   );
 }
+
+const Reviews = () => <PatientReviews tone="muted" subtitle="Real Google reviews from patients across Jamshedpur" />;
 
 /* One row of fact cards on desktop, whatever the count. */
 const factCols: Record<number, string> = {
@@ -89,6 +118,17 @@ function Hero({ offer, wa }: { offer: LpOffer; wa: string }) {
             <p className="max-w-[600px] text-sm leading-normal text-dl-ink-2 md:text-[17px] md:leading-[1.55]">
               {offer.subtitle}
             </p>
+            {offer.spotlight && (
+              <p className="flex w-fit max-w-[560px] items-center gap-3 rounded-2xl border border-dl-red/25 bg-white py-2.5 pl-2.5 pr-4 shadow-[0_4px_14px_rgba(22,24,29,0.06)] md:gap-3.5 md:py-3 md:pl-3 md:pr-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-dl-red text-white md:size-11">
+                  <UserRound className="size-5" aria-hidden />
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-display text-[15px] font-extrabold text-dl-ink md:text-[17px]">{offer.spotlight.title}</span>
+                  <span className="text-[12.5px] leading-snug text-dl-ink-2 md:text-sm">{offer.spotlight.text}</span>
+                </span>
+              </p>
+            )}
             <p className="flex w-fit items-center gap-1.5 rounded-full border border-dl-line bg-white py-1 pl-2.5 pr-3 shadow-[0_4px_14px_rgba(22,24,29,0.06)] md:px-3.5 md:py-1.5">
               <span className="flex gap-0.5 text-dl-star" aria-hidden>
                 {Array.from({ length: 5 }, (_, i) => (
@@ -167,19 +207,64 @@ function Hero({ offer, wa }: { offer: LpOffer; wa: string }) {
         </div>
 
         <div className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
-          <CallbackForm
-            title="Book with a quick call"
-            subtitle=""
-            service={offer.topic}
-            note="We never share your number. No spam."
-          />
+          <LeadForm offer={offer} />
         </div>
       </div>
     </section>
   );
 }
 
-function ScanCards({ scans, one, heading: Heading }: { scans: LpScan[]; one?: boolean; heading: "h3" | "h4" }) {
+/* The call-back form, in the hero and again after the scan list. */
+function LeadForm({ offer, id, title = "Book with a quick call" }: { offer: LpOffer; id?: string; title?: string }) {
+  return (
+    <CallbackForm
+      id={id}
+      title={title}
+      subtitle=""
+      service={offer.topic}
+      services={offer.formChoices}
+      servicePrefix={offer.formChoices && offer.topic}
+      serviceLabel="Which scan?"
+      servicePlaceholder="Select a scan (optional)"
+      note="We never share your number. No spam."
+    />
+  );
+}
+
+/* A second form right after the scan list, for people who scrolled down
+   to find their scan. */
+function ScansForm({ offer }: { offer: LpOffer }) {
+  if (!offer.scanGroups?.length && !offer.scans?.length) return null;
+  return (
+    <section aria-labelledby="scans-form-heading" className="bg-dl-red-soft py-10 md:py-16">
+      <div className={`${shell} grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:gap-10 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-16`}>
+        <div className="flex flex-col gap-3 md:gap-4">
+          <h2 id="scans-form-heading" className="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
+            Let&apos;s book your appointment.
+          </h2>
+          <p className="max-w-[520px] text-sm leading-normal text-dl-ink-2 md:text-base">
+            Fill in your details and our team will call you shortly to help schedule your scan.
+          </p>
+        </div>
+        <LeadForm offer={offer} id="scans-form" title="Request a call back" />
+      </div>
+    </section>
+  );
+}
+
+function ScanCards({
+  scans,
+  one,
+  heading: Heading,
+  book,
+}: {
+  scans: LpScan[];
+  one?: boolean;
+  heading: "h3" | "h4";
+  /* Show "Book this scan" on each card; the prefix starts the lead's
+     scan name ("Ultrasound: NT Scan"). */
+  book?: { prefix: string; groups: { title: string; options: string[] }[] };
+}) {
   return (
     <ul className={`grid gap-3 ${one ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
       {scans.map((s) => (
@@ -187,6 +272,11 @@ function ScanCards({ scans, one, heading: Heading }: { scans: LpScan[]; one?: bo
           <Heading className="text-base font-bold text-dl-ink">{s.title}</Heading>
           <p className="text-[13.5px] leading-normal text-dl-ink-2">{s.description}</p>
           <p className="mt-auto pt-1 text-[12.5px] font-semibold text-dl-red">Prep: {s.preparation}</p>
+          {book && (
+            <div className="pt-2">
+              <BookScanButton scan={s.title} prefix={book.prefix} groups={book.groups} />
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -197,6 +287,15 @@ function Scans({ offer }: { offer: LpOffer }) {
   const groups = offer.scanGroups?.filter((g) => g.scans.length);
   if (!groups?.length && !offer.scans?.length) return null;
   const one = !groups && offer.scans?.length === 1;
+  /* Only pages whose form has a "Which scan?" list. */
+  const book = offer.formChoices
+    ? {
+        prefix: offer.topic,
+        groups: groups?.length
+          ? groups.map((g) => ({ title: g.title, options: g.scans.map((s) => s.title) }))
+          : [{ title: "Scans", options: (offer.scans ?? []).map((s) => s.title) }],
+      }
+    : undefined;
   return (
     <section aria-labelledby="scans-heading" className="bg-white py-10 md:py-16">
       <div className={`${shell} flex flex-col gap-6`}>
@@ -210,12 +309,12 @@ function Scans({ offer }: { offer: LpOffer }) {
                 <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-dl-ink md:text-xl">
                   {g.title}
                 </h3>
-                <ScanCards scans={g.scans} heading="h4" />
+                <ScanCards scans={g.scans} heading="h4" book={book} />
               </div>
             ))}
           </div>
         ) : (
-          <ScanCards scans={offer.scans ?? []} one={one} heading="h3" />
+          <ScanCards scans={offer.scans ?? []} one={one} heading="h3" book={book} />
         )}
         {offer.notice && <p className="text-xs leading-normal text-dl-muted">{offer.notice}</p>}
       </div>
@@ -293,12 +392,13 @@ function PriceList({ offer }: { offer: LpOffer }) {
   );
 }
 
-function ClosingCta({ wa }: { wa: string }) {
+/* Ultrasound reports are not sent on WhatsApp, so scan pages don't say so. */
+function ClosingCta({ wa, atLab }: { wa: string; atLab?: boolean }) {
   return (
     <section className="bg-dl-red py-12 text-white md:py-16">
       <div className={`${shell} flex flex-col items-center gap-5 text-center`}>
         <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] md:text-[34px]">
-          Book today, get your report on WhatsApp
+          {atLab ? "Book your scan today" : "Book today, get your report on WhatsApp"}
         </h2>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a
