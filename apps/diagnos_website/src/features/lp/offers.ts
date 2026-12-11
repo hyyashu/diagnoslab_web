@@ -167,24 +167,25 @@ const POPULAR_TESTS = [
   "creatinine",
 ];
 
-/* The radiologist is the spotlight under the headline; the report time
-   sits with the other facts. */
+/* The female radiologist is a fact card like the others, not a box
+   under the headline. */
 const usgFacts: LpFact[] = [
-  { label: "Report", value: "In 1–2 hours" },
+  { label: "Report", value: "In 30 minutes" },
   { label: "Days", value: "Mon–Sat" },
   { label: "Where", value: "Sakchi" },
+  { label: "Doctor", value: "Female Radiologist" },
 ];
 
 const usgBase = {
   facts: usgFacts,
-  spotlight: {
-    title: "Female MD radiologist",
-    text: "Your scan is done by a lady doctor, for comfort in pregnancy, TVS and breast scans.",
-  },
   atLab: true,
   homeCollection: false,
   notice: PCPNDT_NOTICE,
-  faq: ultrasoundFaq.filter((f) => !f.desktopOnly),
+  /* The landing pages promise a 30-minute report; the site's shared FAQ
+     still says 1–2 hours. */
+  faq: ultrasoundFaq
+    .filter((f) => !f.desktopOnly)
+    .map((f) => ({ ...f, answer: f.answer.replace("within 1–2 hours", "within 30 minutes") })),
 };
 
 /* One page per pregnancy scan: /lp/nt-scan/, /lp/growth-scan/, /lp/doppler-scan/. */
@@ -212,7 +213,7 @@ const usgScan = (id: string): LpScan => {
 
 const ultrasoundScanGroups: LpOffer["scanGroups"] = [
   {
-    title: "General cases",
+    title: "General",
     scans: [
       {
         title: "Whole Abdomen",
@@ -236,7 +237,7 @@ const ultrasoundScanGroups: LpOffer["scanGroups"] = [
     ],
   },
   {
-    title: "Obstetrics & gynaecology cases",
+    title: "Pregnancy & Women's",
     scans: [
       usgScan("nt-scan"),
       {
@@ -269,7 +270,7 @@ const ultrasoundScanGroups: LpOffer["scanGroups"] = [
     ],
   },
   {
-    title: "Special cases",
+    title: "Special",
     scans: [
       usgScan("thyroid"),
       usgScan("breast"),
@@ -322,10 +323,10 @@ const campaigns: LpOffer[] = [
     slug: "ultrasound",
     eyebrow: "Trusted in Jamshedpur since 2010",
     title: "Ultrasound (USG) in Sakchi, Jamshedpur",
-    subtitle: "Abdomen, pelvis, pregnancy, KUB, thyroid and breast scans.",
+    subtitle: "",
     metaTitle: "Ultrasound (USG) in Jamshedpur",
     metaDescription:
-      "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report in 1–2 hours. Monday to Saturday.",
+      "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report in 30 minutes. Monday to Saturday.",
     scanGroups: ultrasoundScanGroups,
     /* Photos live in public/images/ultrasound/ as 900px-wide WebP; the
        slider shows them portrait (3:4). */

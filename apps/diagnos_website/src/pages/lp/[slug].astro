@@ -1,29 +1,26 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { CalendarCheck, Check, MessageCircle, Phone, Star, UserRound } from "@lucide/astro";
+import { ArrowUp, CalendarCheck, Check, MessageCircle, Phone, Star, UserRound } from "@lucide/astro";
 import AdsLayout from "@/layouts/AdsLayout.astro";
 import CallbackForm from "@/islands/CallbackForm";
 import CollectionSteps from "@/components/home/CollectionSteps.astro";
 import PatientReviews from "@/components/sections/PatientReviews.astro";
 import Faq from "@/components/sections/Faq.astro";
-import FindUsPanel from "@/components/sections/FindUsPanel.astro";
 import { shell } from "@/components/ui/shell";
 import {
   LP_PHONE_DISPLAY as PHONE_DISPLAY,
   LP_PHONE_HREF as PHONE_HREF,
   PHONE_DISPLAY as MAIN_PHONE_DISPLAY,
-  ULTRASOUND_HOURS_DISPLAY,
   whatsappHref,
 } from "@/lib/contact";
 import { discountPct, rupees } from "@/lib/format";
 import type { PageMeta } from "@/lib/schema";
 import Gallery from "@/features/lp/Gallery.astro";
 import ScanCards from "@/features/lp/ScanCards.astro";
+import ScanAccordion from "@/features/lp/ScanAccordion.astro";
+import ReviewsRow from "@/features/lp/ReviewsRow.astro";
+import VisitSakchi from "@/features/lp/VisitSakchi.astro";
 import { getOffers, type LpOffer } from "@/features/lp/offers";
-
-/* Replaces the panel's "Sakchi, Jugsalai and Adityapur" walk-in line on
-   ultrasound pages: scans are done at Sakchi only. */
-const AT_LAB_LINE = "Ultrasound is done at our Sakchi centre only.";
 
 /* One template for every paid landing page; see features/lp/offers.ts for
    where each page's content comes from. Only the offers' slugs are built;
@@ -53,6 +50,8 @@ const off = offer.price && offer.originalPrice ? discountPct(offer.price, offer.
 const factCols: Record<number, string> = {
   2: "grid-cols-2 md:max-w-[400px]",
   3: "grid-cols-3 md:max-w-[600px]",
+  /* Pregnancy scan pages: When plus the four ultrasound facts. */
+  5: "grid-cols-2 sm:grid-cols-3 xl:grid-cols-5",
 };
 
 /* Scans */
@@ -79,6 +78,7 @@ const leadForm = {
   serviceLabel: "Which scan?",
   servicePlaceholder: "Select a scan (optional)",
   note: "We never share your number. No spam.",
+  ...(offer.atLab && { submitLabel: "Book Appointment" }),
 };
 
 const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE_DISPLAY, PHONE_DISPLAY) }));
@@ -99,9 +99,13 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
           <h1 class="font-display text-[27px] font-extrabold leading-[1.12] tracking-[-0.03em] text-dl-ink md:text-[40px] xl:text-[46px] xl:leading-[1.08]">
             {offer.title}
           </h1>
-          <p class="max-w-[600px] text-sm leading-normal text-dl-ink-2 md:text-[17px] md:leading-[1.55]">
-            {offer.subtitle}
-          </p>
+          {
+            offer.subtitle && (
+              <p class="max-w-[600px] text-sm leading-normal text-dl-ink-2 md:text-[17px] md:leading-[1.55]">
+                {offer.subtitle}
+              </p>
+            )
+          }
           {
             offer.spotlight && (
               <p class="flex w-fit max-w-[560px] items-center gap-3 rounded-2xl border border-dl-red/25 bg-white py-2.5 pl-2.5 pr-4 shadow-[0_4px_14px_rgba(22,24,29,0.06)] md:gap-3.5 md:py-3 md:pl-3 md:pr-5">
@@ -115,14 +119,19 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
               </p>
             )
           }
-          <p class="flex w-fit items-center gap-1.5 rounded-full border border-dl-line bg-white py-1 pl-2.5 pr-3 shadow-[0_4px_14px_rgba(22,24,29,0.06)] md:px-3.5 md:py-1.5">
-            <span class="flex gap-0.5 text-dl-star" aria-hidden="true">
-              {Array.from({ length: 5 }, () => <Star class="size-3 md:size-3.5" fill="currentColor" />)}
-            </span>
-            <span class="font-display text-[13px] font-extrabold text-dl-ink md:text-[15px]">4.9</span>
-            <span class="sr-only"> out of 5 from</span>
-            <span class="text-[11.5px] font-semibold text-dl-ink-2 md:text-[13px]">2,700+ Google reviews</span>
-          </p>
+          {/* Scan pages show the rating with the reviews, just below the photos. */}
+          {
+            !offer.atLab && (
+            <p class="flex w-fit items-center gap-1.5 rounded-full border border-dl-line bg-white py-1 pl-2.5 pr-3 shadow-[0_4px_14px_rgba(22,24,29,0.06)] md:px-3.5 md:py-1.5">
+              <span class="flex gap-0.5 text-dl-star" aria-hidden="true">
+                {Array.from({ length: 5 }, () => <Star class="size-3 md:size-3.5" fill="currentColor" />)}
+              </span>
+              <span class="font-display text-[13px] font-extrabold text-dl-ink md:text-[15px]">4.9</span>
+              <span class="sr-only"> out of 5 from</span>
+              <span class="text-[11.5px] font-semibold text-dl-ink-2 md:text-[13px]">2,700+ Google reviews</span>
+            </p>
+            )
+          }
           {
             offer.highlights && (
               <ul class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] font-semibold text-dl-ink md:text-sm">
@@ -197,12 +206,15 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
       </div>
 
       <div class="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
-        <CallbackForm client:idle title="Book with a quick call" {...leadForm} />
+        <CallbackForm client:idle title={offer.atLab ? "Reserve Your Ultrasound Slot" : "Book with a quick call"} {...leadForm} />
       </div>
     </div>
   </section>
 
   {offer.gallery && <Gallery title={offer.gallery.title} photos={offer.gallery.photos} />}
+
+  {/* Scan pages: reviews straight after the photos, before the scan list. */}
+  {offer.atLab && <ReviewsRow />}
 
   {
     hasScans && (
@@ -212,13 +224,13 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
             {one ? "About the scan" : "Scans we do"}
           </h2>
           {groups?.length ? (
-            <div class="flex flex-col gap-8 md:gap-10">
+            <div class="flex flex-col gap-6 md:gap-8">
               {groups.map((g) => (
-                <div class="flex flex-col gap-3.5">
+                <div class="flex flex-col gap-3">
                   <h3 class="font-display text-lg font-extrabold tracking-[-0.02em] text-dl-ink md:text-xl">
                     {g.title}
                   </h3>
-                  <ScanCards scans={g.scans} heading="h4" book={book} />
+                  <ScanAccordion scans={g.scans} book={book} />
                 </div>
               ))}
             </div>
@@ -232,20 +244,28 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
   }
 
   {
-    /* A second form right after the scan list, for people who scrolled down
-       to find their scan. */
+    /* After the scan list, a button back up to the hero's form for people
+       who scrolled down to find their scan. One form is enough. */
     hasScanList && (
-      <section aria-labelledby="scans-form-heading" class="bg-dl-red-soft py-10 md:py-16">
-        <div class={`${shell} grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:gap-10 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-16`}>
-          <div class="flex flex-col gap-3 md:gap-4">
-            <h2 id="scans-form-heading" class="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
-              Let's book your appointment.
+      <section aria-labelledby="scans-book-heading" class="bg-dl-red-soft py-10 md:py-14">
+        <div class={`${shell} flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between md:gap-10`}>
+          <div class="flex flex-col gap-2">
+            <h2 id="scans-book-heading" class="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
+              {one ? "Ready to book?" : "Not sure which scan?"}
             </h2>
             <p class="max-w-[520px] text-sm leading-normal text-dl-ink-2 md:text-base">
-              Fill in your details and our team will call you shortly to help schedule your scan.
+              {one
+                ? "Leave your number and our team will call you shortly to schedule it."
+                : "Leave your number and our team will call you to help pick the right scan and book it."}
             </p>
           </div>
-          <CallbackForm client:visible id="scans-form" title="Request a call back" {...leadForm} />
+          <a
+            href="#enquiry-form"
+            class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-dl-red px-7 py-3.5 font-bold text-white transition-colors hover:bg-dl-red-dark md:w-fit"
+          >
+            {one ? "Book your scan" : "Talk to an Expert"}
+            <ArrowUp class="size-4" aria-hidden="true" />
+          </a>
         </div>
       </section>
     )
@@ -315,20 +335,11 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
     )
   }
 
-  {/* Scan pages: reviews, then where to come. Home collection pages:
-       how collection works, then reviews. */}
+  {/* Scan pages: where to come (reviews are already up top). Home
+       collection pages: how collection works, then reviews. */}
   {
     offer.atLab ? (
-      <>
-        <PatientReviews tone="muted" subtitle="Real Google reviews from patients across Jamshedpur" />
-        <FindUsPanel
-          tone="muted"
-          subtitle={AT_LAB_LINE}
-          mobileSubtitle={AT_LAB_LINE}
-          hours={{ title: "Ultrasound hours", text: ULTRASOUND_HOURS_DISPLAY }}
-          phone={{ text: PHONE_DISPLAY, href: PHONE_HREF }}
-        />
-      </>
+      <VisitSakchi />
     ) : (
       <>
         <CollectionSteps />
@@ -337,6 +348,7 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
     )
   }
   <Faq
+    tone={offer.atLab ? "muted" : "white"}
     title="Questions before you book?"
     items={faq}
     intro="Not sure which test to book? Message us on WhatsApp, share your prescription and we'll help."
@@ -347,7 +359,7 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
   <section class="bg-dl-red py-12 text-white md:py-16">
     <div class={`${shell} flex flex-col items-center gap-5 text-center`}>
       <h2 class="font-display text-2xl font-extrabold tracking-[-0.03em] md:text-[34px]">
-        {offer.atLab ? "Book your scan today" : "Book today, get your report on WhatsApp"}
+        {offer.atLab ? "Book Appointment" : "Book today, get your report on WhatsApp"}
       </h2>
       <div class="flex flex-col gap-3 sm:flex-row">
         <a href={PHONE_HREF} class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-dl-red">

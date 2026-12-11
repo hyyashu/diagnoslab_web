@@ -1,0 +1,62 @@
+---
+import { ExternalLink, Star } from "@lucide/astro";
+import { shell } from "@/components/ui/shell";
+import { reviews } from "@/lib/catalog";
+import { GOOGLE_REVIEWS_HREF } from "@/lib/contact";
+
+/* Scan landing pages: three Google reviews in a swipe row, high on the page
+   because trust is what tips the booking. Static text from
+   data/reviews.json, so it shows at once with no widget to load. The
+   ultrasound review leads; the other two speak about the staff in general,
+   not blood collection. */
+const PICKS = ["Chiranjeev Singh", "Dharmendra Prasad", "subhadeep mandal"];
+const picked = PICKS.map((name) => reviews.find((r) => r.authorName === name)).filter((r) => r !== undefined);
+---
+<section aria-labelledby="reviews-heading" class="bg-dl-bg py-10 md:py-16">
+  <div class="flex flex-col gap-5 md:gap-8">
+    <div class={`${shell} flex items-end justify-between gap-4`}>
+      <div class="flex flex-col gap-1.5">
+        <h2 id="reviews-heading" class="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
+          What our patients say
+        </h2>
+        <p class="flex items-center gap-1.5 text-[13px] text-dl-ink-2 md:text-[15px]">
+          <span class="flex gap-0.5 text-dl-star" aria-hidden="true">
+            {Array.from({ length: 5 }, () => <Star class="size-3.5" fill="currentColor" />)}
+          </span>
+          <span class="font-bold text-dl-ink">4.9</span>
+          <span class="sr-only"> out of 5</span>
+          from 2,700+ Google reviews
+        </p>
+      </div>
+    </div>
+    <ul
+      class={`${shell} flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-4 md:overflow-visible`}
+    >
+      {
+        picked.map((r) => (
+          <li class="flex w-[85%] shrink-0 snap-start flex-col gap-3 rounded-2xl border border-dl-line bg-white p-5 md:w-auto">
+            <span class="flex gap-0.5 text-dl-star" aria-label={`${r.rating} out of 5`}>
+              {Array.from({ length: r.rating }, () => <Star class="size-3.5" fill="currentColor" aria-hidden="true" />)}
+            </span>
+            <p class="text-[14px] leading-normal text-dl-ink-2">{r.text}</p>
+            <p class="mt-auto text-[13px] font-bold capitalize text-dl-ink">
+              {r.authorName}
+              <span class="font-normal text-dl-muted"> · {r.date}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class={shell}>
+      <a
+        href={GOOGLE_REVIEWS_HREF}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-sm font-bold text-dl-ink underline-offset-4 hover:underline"
+      >
+        Read all reviews on Google
+        <ExternalLink class="size-3.5" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</section>

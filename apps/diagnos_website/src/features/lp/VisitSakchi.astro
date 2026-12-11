@@ -1,0 +1,44 @@
+---
+import { Clock3, ExternalLink, Landmark, MapPin } from "@lucide/astro";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { ADDRESS_DISPLAY, DIRECTIONS_HREF, NEARBY_AREAS, ULTRASOUND_HOURS_DISPLAY } from "@/lib/contact";
+
+/* Scan landing pages: a short "Find us" with only what a patient needs to
+   arrive: address, landmarks, hours and directions. No map or
+   home-collection areas: scans are at Sakchi only, and the area chips are
+   about blood tests. */
+const details = [
+  { icon: MapPin, title: "Diagnos Lab, Sakchi", text: ADDRESS_DISPLAY },
+  { icon: Landmark, title: "Nearby", text: NEARBY_AREAS.join(" / ") },
+  { icon: Clock3, title: "Ultrasound hours", text: ULTRASOUND_HOURS_DISPLAY },
+];
+---
+<section aria-labelledby="find-us-heading" class="bg-white py-10 md:py-16">
+  <div class={`${shell} flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10`}>
+    <div class="flex flex-col gap-4">
+      <h2 id="find-us-heading" class="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[32px]">
+        Find us
+      </h2>
+      <ul class="flex flex-col gap-3.5 md:flex-row md:flex-wrap md:gap-x-10 md:gap-y-4">
+        {
+          details.map(({ icon: Icon, title, text }) => (
+            <li class="flex items-center gap-3.5">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-dl-red-soft text-dl-red">
+                <Icon class="size-[18px]" aria-hidden="true" />
+              </span>
+              <span class="flex flex-col">
+                <span class="text-sm font-bold text-dl-ink md:text-[15px]">{title}</span>
+                <span class="text-[12.5px] text-dl-ink-2 md:text-[13.5px]">{text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <a href={DIRECTIONS_HREF} target="_blank" rel="noopener noreferrer" class={buttonClass("primary", "md", "w-full shrink-0 md:w-fit")}>
+      Get directions
+      <ExternalLink class="size-4" aria-hidden="true" />
+    </a>
+  </div>
+</section>

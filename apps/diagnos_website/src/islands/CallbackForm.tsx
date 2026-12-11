@@ -24,6 +24,8 @@ type CallbackFormProps = {
   servicePrefix?: string;
   /* Give a second form on the same page its own id. */
   id?: string;
+  /* The submit button's wording. */
+  submitLabel?: string;
 };
 
 /* DL.pen "Call Back Card". The chosen service, else the page's own, is
@@ -39,6 +41,7 @@ export default function CallbackForm({
   service: fixedService,
   servicePrefix,
   id = "enquiry-form",
+  submitLabel = "Request call back",
 }: CallbackFormProps) {
   const [service, setService] = useState("");
   const { nameInput, phoneInput, nameError, phoneError, submitting, submitted, error, handleSubmit } = useLeadForm();
@@ -143,7 +146,7 @@ export default function CallbackForm({
         )}
 
         <button type="submit" disabled={submitting} className={buttonClass("primary", "lg", "mt-1 w-full disabled:opacity-60")}>
-          {submitting ? "Submitting…" : "Request call back"}
+          {submitting ? "Submitting…" : submitLabel}
           {!submitting && <ArrowRight className="size-4" aria-hidden="true" />}
         </button>
 

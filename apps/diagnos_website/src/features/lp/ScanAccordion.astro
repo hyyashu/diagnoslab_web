@@ -1,0 +1,39 @@
+---
+import { ChevronDown } from "@lucide/astro";
+import BookScanButton from "./BookScanButton.astro";
+import type { LpScan } from "./offers";
+
+interface Props {
+  scans: LpScan[];
+  /* Show "Book this scan" inside each open row; see ScanCards. */
+  book?: { prefix: string; groups: { title: string; options: string[] }[] };
+}
+
+/* A grouped scan list: just the scan names, each opening to its
+   description and prep. Native <details>, so no script. The full cards ran
+   to about five phone screens; this is about one. */
+const { scans, book } = Astro.props;
+---
+<ul class="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    scans.map((s) => (
+      <li>
+        <details class="group rounded-2xl bg-dl-bg">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+            <h4 class="text-[15px] font-bold text-dl-ink">{s.title}</h4>
+            <ChevronDown class="size-4 shrink-0 text-dl-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div class="flex flex-col gap-2 px-4 pb-4">
+            <p class="text-[13.5px] leading-normal text-dl-ink-2">{s.description}</p>
+            <p class="text-[12.5px] font-semibold text-dl-red">Prep: {s.preparation}</p>
+            {book && (
+              <div class="pt-1">
+                <BookScanButton scan={s.title} prefix={book.prefix} groups={book.groups} />
+              </div>
+            )}
+          </div>
+        </details>
+      </li>
+    ))
+  }
+</ul>
