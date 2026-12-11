@@ -34,7 +34,9 @@ const ogTitle = og.title ?? title;
 const ogDescription = og.description ?? description;
 /* The page's plain-markdown copy for AI assistants, written after the
    build by integrations/markdownPages.ts for every indexable page
-   (/tests/cbc/ → /tests/cbc.md, / → /index.md). */
+   (/tests/cbc/ → /tests/cbc.md, / → /index.md). The tag carries the full
+   https://diagnoslab.in address, so it still works for a tool reading the
+   HTML away from the site. */
 const indexable = meta.robots?.index !== false && !/^\/404\/?$/.test(Astro.url.pathname);
 const markdownHref = Astro.url.pathname.replace(/\/+$/, "").replace(/^$/, "/index") + ".md";
 
@@ -47,7 +49,7 @@ const robots = meta.robots
 {keywords.length > 0 && <meta name="keywords" content={keywords.join(",")} />}
 {robots && <meta name="robots" content={robots} />}
 {alternates.canonical && <link rel="canonical" href={abs(alternates.canonical)} />}
-{indexable && <link rel="alternate" type="text/markdown" href={markdownHref} />}
+{indexable && <link rel="alternate" type="text/markdown" href={abs(markdownHref)} />}
 {
   Object.entries(alternates.types ?? {}).map(([type, href]) => (
     <link rel="alternate" type={type} href={abs(href)} />
