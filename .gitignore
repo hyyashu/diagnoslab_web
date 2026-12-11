@@ -20,10 +20,9 @@ web-build/
 !.env.example
 
 # local working files (website)
-apps/website/gsc data/
-apps/website/out.zip
-apps/website/deploy.zip
-apps/website/SPEED-REPORT.md
+apps/diagnos_website/gsc data/
+apps/diagnos_website/deploy.zip
+apps/diagnos_website/SPEED-REPORT.md
 
 # misc
 .DS_Store

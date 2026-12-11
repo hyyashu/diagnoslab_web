@@ -69,7 +69,7 @@ function path(url: string | null) {
 
 /* Where the lead came from. The website sends the latest visit as plain
    fields, the first visit as first_* fields, and the newest Google click of
-   the last 90 days as ads_click_id (see apps/website/src/lib/attribution).
+   the last 90 days as ads_click_id (see apps/diagnos_website/src/lib/attribution).
    channel/campaign describe the latest visit; firstChannel/firstCampaign the
    first; clickId is the latest visit's own click, else ads_click_id. */
 export function deriveAttribution(raw: unknown) {

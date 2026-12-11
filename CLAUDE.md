@@ -4,7 +4,7 @@ pnpm workspace. Run commands from the repo root unless noted.
 
 | Path | What | Deploys to |
 |---|---|---|
-| `apps/website` | Public site, Next.js static export. Read `apps/website/AGENTS.md` before touching Next code. | Hostinger (`pnpm deploy:website`) |
+| `apps/diagnos_website` | Public site diagnoslab.in: Astro 7 + Preact, static. Read its `PORTING.md` (code rules) and `PLAN.md` (structure) before changing it. | Hostinger (`pnpm deploy:website`) |
 | `apps/api` | NestJS + Drizzle API: leads (DB, email, Telegram), auth, staff features | Dokploy, root `Dockerfile` |
 | `apps/admin` | React + Vite staff dashboard | not deployed yet |
 | `apps/mobile` | Expo staff app (see `apps/mobile/CLAUDE.md`) | Expo |

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Deploys the staff dashboard to app.diagnoslab.in (Hostinger, public_html/app).
 # Uses the same SSH login as the website: DEPLOY_SSH_PASSWORD and
-# DEPLOY_DOMAIN from apps/website/.env (gitignored). Run: pnpm deploy:admin
+# DEPLOY_DOMAIN from apps/diagnos_website/.env (gitignored). Run: pnpm deploy:admin
 set -e
 HOST="217.21.85.64"; PORT="65002"; USER="u343497435"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
-if [[ -f ../website/.env ]]; then set -a; source ../website/.env; set +a; fi
-: "${DEPLOY_DOMAIN:?Set DEPLOY_DOMAIN in apps/website/.env}"
+if [[ -f ../diagnos_website/.env ]]; then set -a; source ../diagnos_website/.env; set +a; fi
+: "${DEPLOY_DOMAIN:?Set DEPLOY_DOMAIN in apps/diagnos_website/.env}"
 [[ -f dist/index.html ]] || { echo "dist/ not found. Run pnpm build:admin first." >&2; exit 1; }
 
 REMOTE="${USER}@${HOST}"

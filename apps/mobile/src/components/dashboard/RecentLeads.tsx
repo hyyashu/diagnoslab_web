@@ -15,7 +15,7 @@ function timeAgo(iso: string) {
 }
 
 /* What the lead asked for, from the keys the website puts in `source`
-   (apps/website/src/lib/leadMeta.ts and the call-back forms). */
+   (apps/diagnos_website/src/lib/leadMeta.ts and the call-back forms). */
 function interest(lead: Lead) {
   const s = lead.source;
   if (s && typeof s === "object") {
