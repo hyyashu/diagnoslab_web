@@ -1,0 +1,25 @@
+---
+import { contactAttr } from "@/lib/contactSheet";
+import type { BookingItem } from "@/components/detail/detailParts";
+
+/* Test and package detail pages: a Book or Enquire button. It opens the
+   page's one contact sheet (see lib/contactSheet) with this test or
+   package shown at the top and its lead metadata sent with the lead. */
+interface Props {
+  item: BookingItem;
+  class: string;
+  label?: string;
+}
+const { item, class: className, label } = Astro.props;
+---
+<button
+  type="button"
+  class={className}
+  aria-label={label}
+  {...contactAttr({
+    item: { name: item.name, price: item.price, originalPrice: item.originalPrice },
+    sourceData: item.sourceData,
+  })}
+>
+  <slot />
+</button>

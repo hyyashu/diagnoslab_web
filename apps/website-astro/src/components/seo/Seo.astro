@@ -1,0 +1,75 @@
+---
+import { BRAND_SUFFIX, rootMeta } from "@/lib/siteMeta";
+import { SITE_URL, type PageMeta } from "@/lib/schema";
+
+/* The <head> SEO tags for one page, merged over the site defaults with the
+   rules the Next.js site had, so every page keeps the tags Google has:
+   - title: a string gets " | Diagnos Lab"; { absolute } is used as is;
+   - a page's openGraph replaces the default one entirely (pages spread
+     ogDefaults in to keep the image, site name and locale); its title gets
+     the same suffix;
+   - alternates replace the defaults entirely (so the llms.txt link only
+     shows on pages that don't set a canonical);
+   - Twitter repeats the Open Graph title and description. */
+interface Props {
+  meta?: PageMeta;
+}
+const { meta = {} } = Astro.props;
+
+const brand = (t: string | { absolute: string }) => (typeof t === "string" ? t + BRAND_SUFFIX : t.absolute);
+/* Next resolved every URL with `new URL(url, metadataBase)`, which gives a
+   bare origin its slash: the home page and 404 canonical is
+   "https://diagnoslab.in/". */
+const abs = (url: string) => new URL(url, SITE_URL).href;
+
+const title = meta.title ? brand(meta.title) : rootMeta.title;
+const description = meta.description ?? rootMeta.description;
+const keywords = meta.keywords ?? rootMeta.keywords;
+const alternates = meta.alternates ?? rootMeta.alternates;
+
+const og = meta.openGraph
+  ? { ...meta.openGraph, title: meta.openGraph.title ? brand(meta.openGraph.title) : undefined }
+  : rootMeta.openGraph;
+const ogTitle = og.title ?? title;
+const ogDescription = og.description ?? description;
+/* The page's plain-markdown copy for AI assistants, written after the
+   build by integrations/markdownPages.ts for every indexable page
+   (/tests/cbc/ → /tests/cbc.md, / → /index.md). */
+const indexable = meta.robots?.index !== false && !/^\/404\/?$/.test(Astro.url.pathname);
+const markdownHref = Astro.url.pathname.replace(/\/+$/, "").replace(/^$/, "/index") + ".md";
+
+const robots = meta.robots
+  ? [meta.robots.index === false ? "noindex" : "index", meta.robots.follow === false ? "nofollow" : "follow"].join(", ")
+  : undefined;
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+{keywords.length > 0 && <meta name="keywords" content={keywords.join(",")} />}
+{robots && <meta name="robots" content={robots} />}
+{alternates.canonical && <link rel="canonical" href={abs(alternates.canonical)} />}
+{indexable && <link rel="alternate" type="text/markdown" href={markdownHref} />}
+{
+  Object.entries(alternates.types ?? {}).map(([type, href]) => (
+    <link rel="alternate" type={type} href={abs(href)} />
+  ))
+}
+<meta property="og:title" content={ogTitle} />
+<meta property="og:description" content={ogDescription} />
+{og.url && <meta property="og:url" content={abs(og.url)} />}
+{og.siteName && <meta property="og:site_name" content={og.siteName} />}
+{og.locale && <meta property="og:locale" content={og.locale} />}
+{
+  (og.images ?? []).map((img) => (
+    <>
+      <meta property="og:image" content={abs(img.url)} />
+      {img.width && <meta property="og:image:width" content={String(img.width)} />}
+      {img.height && <meta property="og:image:height" content={String(img.height)} />}
+      {img.alt && <meta property="og:image:alt" content={img.alt} />}
+    </>
+  ))
+}
+<meta property="og:type" content={og.type ?? "website"} />
+<meta name="twitter:card" content={rootMeta.twitter.card} />
+<meta name="twitter:title" content={ogTitle} />
+<meta name="twitter:description" content={ogDescription} />
+<meta name="twitter:image" content={abs(rootMeta.twitter.image)} />

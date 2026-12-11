@@ -1,0 +1,78 @@
+---
+import { Database, Shield } from "@lucide/astro";
+
+const items = [
+  { id: "privacy", label: "Privacy policy", icon: Shield },
+  { id: "data-retention", label: "Reports & data retention", icon: Database },
+];
+
+/* The first item is active until the script below sees another part of
+   the page being read. Keep these class lists in step with the script. */
+const linkOn = "border-dl-line bg-white font-bold text-dl-ink";
+const linkOff = "border-dl-line font-medium text-dl-ink-2 hover:text-dl-ink lg:border-transparent";
+
+/* DL.pen "Policy Nav". Highlights the part of the page being read. */
+---
+<nav aria-labelledby="policy-nav-heading" class="flex flex-col gap-3" data-policy-nav>
+  <p id="policy-nav-heading" class="text-[11.5px] font-bold tracking-[0.1em] text-dl-muted">
+    ON THIS PAGE
+  </p>
+  <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
+    {
+      items.map(({ id, label, icon: Icon }, i) => {
+        const on = i === 0;
+        return (
+          <li class="shrink-0">
+            <a
+              href={`#${id}`}
+              aria-current={on ? "true" : undefined}
+              class={`flex items-center gap-3 rounded-full border px-3.5 py-2.5 text-[14.5px] transition-colors lg:rounded-xl lg:py-[11px] ${
+                on ? linkOn : linkOff
+              }`}
+            >
+              <Icon class={`size-[17px] ${on ? "text-dl-red" : "text-dl-muted"}`} aria-hidden="true" />
+              <span class="lg:flex-1">{label}</span>
+              <span class="hidden size-1.5 rounded-full bg-dl-red lg:block" aria-hidden="true" hidden={!on} data-dot></span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
+
+<script>
+  const ON = ["border-dl-line", "bg-white", "font-bold", "text-dl-ink"];
+  const OFF = ["border-dl-line", "font-medium", "text-dl-ink-2", "hover:text-dl-ink", "lg:border-transparent"];
+
+  document.querySelectorAll<HTMLElement>("[data-policy-nav]").forEach((nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+
+    function setActive(id: string) {
+      for (const link of links) {
+        const on = link.getAttribute("href") === `#${id}`;
+        link.classList.remove(...(on ? OFF : ON));
+        link.classList.add(...(on ? ON : OFF));
+        if (on) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+        const icon = link.querySelector("svg");
+        icon?.classList.toggle("text-dl-red", on);
+        icon?.classList.toggle("text-dl-muted", !on);
+        const dot = link.querySelector<HTMLElement>("[data-dot]");
+        if (dot) dot.hidden = !on;
+      }
+    }
+
+    const targets = links
+      .map((link) => document.getElementById(link.getAttribute("href")!.slice(1)))
+      .filter((el): el is HTMLElement => !!el);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length) setActive(visible[visible.length - 1].target.id);
+      },
+      { rootMargin: "0px 0px -60% 0px" },
+    );
+    targets.forEach((t) => observer.observe(t));
+  });
+</script>

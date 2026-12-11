@@ -1,0 +1,232 @@
+---
+import {
+  ChevronRight,
+  FileText,
+  FlaskConical,
+  Handshake,
+  House,
+  Mail,
+  Menu,
+  Package,
+  Phone,
+  ScanLine,
+  Star,
+  Users,
+  X,
+} from "@lucide/astro";
+import Logo from "@/components/ui/Logo.astro";
+import SiteSearch from "@/islands/SiteSearch";
+import { buttonClass } from "@/components/ui/button";
+import { contactAttr } from "@/lib/contactSheet";
+import { GOOGLE_REVIEWS_HREF, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+
+/* DL.pen "Site Header" (desktop) and "Mobile Header" (phones). The page
+   path is known at build time, so the active tab is plain HTML; the only
+   script opens and closes the slide-out menu. */
+
+const desktopLinks = [
+  { name: "Home", href: "/", icon: House },
+  { name: "Lab Tests", href: "/tests/", icon: FlaskConical },
+  { name: "Health Packages", href: "/packages/", icon: Package },
+  { name: "Radiology", href: "/radiology/", icon: ScanLine },
+  { name: "Corporate Tie-ups", href: "/corporate/", icon: Handshake },
+];
+
+const mobileTabs = [
+  { name: "Home", href: "/" },
+  { name: "Lab Tests", href: "/tests/" },
+  { name: "Packages", href: "/packages/" },
+  { name: "Radiology", href: "/radiology/" },
+  { name: "Corporate", href: "/corporate/" },
+];
+
+/* Everything, for the slide-out menu. */
+const menuLinks = [
+  ...desktopLinks,
+  { name: "About us", href: "/aboutUs/", icon: Users },
+  { name: "Contact us", href: "/contact-us/", icon: Mail },
+  { name: "Privacy policy", href: "/policy/", icon: FileText },
+];
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  const clean = href.replace(/\/$/, "") || "/";
+  const path = pathname.replace(/\/$/, "") || "/";
+  if (clean === "/") return path === "/";
+  return path === clean || path.startsWith(clean + "/");
+};
+---
+<header class="relative z-30 bg-white">
+  {/* Utility row */}
+  <div class="mx-auto flex max-w-[1440px] items-center gap-7 px-4 pt-3.5 pb-3 md:px-10 md:py-[18px] xl:px-20">
+    <Logo priority />
+
+    <div class="flex-1"></div>
+
+    <a
+      href={GOOGLE_REVIEWS_HREF}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hidden items-center gap-1.5 text-sm md:flex"
+    >
+      <Star class="size-[15px] text-dl-star" fill="currentColor" aria-hidden="true" />
+      <span class="font-bold text-dl-ink">4.9</span>
+      <span class="text-[13px] font-medium text-dl-ink-2">· 2,700+ Google reviews</span>
+    </a>
+
+    <button
+      type="button"
+      data-menu-open
+      aria-label="Open menu"
+      aria-expanded="false"
+      class="flex size-10 items-center justify-center rounded-full border border-dl-line text-dl-ink md:hidden"
+    >
+      <Menu class="size-[18px]" aria-hidden="true" />
+    </button>
+  </div>
+
+  {/* Phones: search */}
+  <div class="flex flex-col gap-3 px-4 pb-3 md:hidden">
+    <SiteSearch variant="header" client:idle />
+  </div>
+
+  {/* Desktop nav row */}
+  <nav aria-label="Main" class="hidden border-y border-dl-line md:block">
+    <div class="mx-auto flex max-w-[1440px] items-center justify-between px-10 xl:px-20">
+      <ul class="flex items-center gap-6 lg:gap-8">
+        <li>
+          <button
+            type="button"
+            data-menu-open
+            aria-expanded="false"
+            class="flex items-center gap-[7px] py-4 text-sm font-medium text-dl-ink-2 hover:text-dl-ink"
+          >
+            <Menu class="size-4" aria-hidden="true" />
+            Menu
+          </button>
+        </li>
+        {
+          desktopLinks.map(({ name, href, icon: Icon }) => {
+            const active = isActive(href);
+            return (
+              <li>
+                <a
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  class={`flex items-center gap-[7px] border-b-2 py-[14px] text-sm ${
+                    active
+                      ? "border-dl-red font-bold text-dl-ink"
+                      : "border-transparent font-medium text-dl-ink-2 hover:text-dl-ink"
+                  }`}
+                >
+                  <Icon class={`size-4 ${active ? "text-dl-red" : ""}`} aria-hidden="true" />
+                  {name}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <a href={PHONE_HREF} class="flex items-center gap-2.5">
+        <span class="flex size-8 items-center justify-center rounded-full bg-dl-red-soft">
+          <Phone class="size-[15px] text-dl-red" aria-hidden="true" />
+        </span>
+        <span class="flex flex-col">
+          <span class="text-[11px] font-medium text-dl-muted">Call to book · 7:30 AM – 7:30 PM</span>
+          <span class="text-[15px] font-bold text-dl-ink">{PHONE_DISPLAY}</span>
+        </span>
+      </a>
+    </div>
+  </nav>
+
+  {/* Phones: tabs */}
+  <nav aria-label="Sections" class="border-b border-dl-line md:hidden">
+    <ul class="no-scrollbar flex gap-3.5 overflow-x-auto px-4">
+      {
+        mobileTabs.map(({ name, href }) => {
+          const active = isActive(href);
+          return (
+            <li class="shrink-0">
+              <a
+                href={href}
+                aria-current={active ? "page" : undefined}
+                class={`block border-b-2 py-[11px] text-[13px] ${
+                  active ? "border-dl-red font-bold text-dl-ink" : "border-transparent font-medium text-dl-muted"
+                }`}
+              >
+                {name}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</header>
+
+{/* Slide-out menu */}
+<div data-menu-backdrop class="fixed inset-0 z-[110] hidden bg-black/50" aria-hidden="true"></div>
+<aside
+  data-menu
+  aria-label="Menu"
+  class="invisible fixed inset-y-0 left-0 z-[120] flex w-[300px] -translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300"
+>
+  <div class="flex items-center justify-between border-b border-dl-line px-5 py-4">
+    <Logo />
+    <button
+      type="button"
+      data-menu-close
+      aria-label="Close menu"
+      class="flex size-9 items-center justify-center rounded-full bg-dl-bg text-dl-ink"
+    >
+      <X class="size-[18px]" aria-hidden="true" />
+    </button>
+  </div>
+  <ul class="flex-1 overflow-y-auto py-2">
+    {
+      menuLinks.map(({ name, href, icon: Icon }) => (
+        <li>
+          <a
+            href={href}
+            data-menu-close
+            class={`flex items-center gap-4 px-5 py-3.5 text-[15px] ${
+              isActive(href) ? "font-bold text-dl-red" : "font-medium text-dl-ink hover:bg-dl-bg"
+            }`}
+          >
+            <Icon class="size-5" aria-hidden="true" />
+            <span class="flex-1">{name}</span>
+            <ChevronRight class="size-4 text-dl-muted" aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="flex flex-col gap-2 border-t border-dl-line p-5">
+    <button type="button" data-menu-close {...contactAttr({ topic: "Home collection" })} class={buttonClass("primary", "md", "w-full")}>
+      Book home collection
+    </button>
+    <a href={PHONE_HREF} class={buttonClass("outline", "md", "w-full")}>
+      <Phone class="size-4" aria-hidden="true" />
+      {PHONE_DISPLAY}
+    </a>
+  </div>
+</aside>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("[data-menu]")!;
+  const backdrop = document.querySelector<HTMLElement>("[data-menu-backdrop]")!;
+  const openers = document.querySelectorAll<HTMLElement>("[data-menu-open]");
+
+  function setOpen(open: boolean) {
+    menu.classList.toggle("invisible", !open);
+    menu.classList.toggle("-translate-x-full", !open);
+    menu.classList.toggle("translate-x-0", open);
+    backdrop.classList.toggle("hidden", !open);
+    openers.forEach((b) => b.setAttribute("aria-expanded", String(open)));
+  }
+
+  openers.forEach((b) => b.addEventListener("click", () => setOpen(true)));
+  backdrop.addEventListener("click", () => setOpen(false));
+  menu.querySelectorAll("[data-menu-close]").forEach((el) => el.addEventListener("click", () => setOpen(false)));
+</script>

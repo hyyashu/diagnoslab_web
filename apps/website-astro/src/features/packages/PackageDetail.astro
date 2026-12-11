@@ -1,0 +1,94 @@
+---
+import { Check } from "@lucide/astro";
+import type { ListingPackage } from "@/components/cards/PackageListingCards";
+import DetailLayout from "@/components/detail/DetailLayout.astro";
+import BookingAside from "@/components/detail/BookingAside.astro";
+import TitleCard from "@/components/detail/TitleCard.astro";
+import MobilePriceCard from "@/components/detail/MobilePriceCard.astro";
+import Preparation from "@/components/detail/Preparation.astro";
+import FaqCard from "@/components/detail/FaqCard.astro";
+import DetailStickyBar from "@/components/detail/DetailStickyBar.astro";
+import ProfileList from "@/components/detail/ProfileList.astro";
+import { detailCard, detailCardTitle, type BookingItem } from "@/components/detail/detailParts";
+import EnquiryCard from "@/islands/EnquiryCard";
+import { discountPct, reportLabel } from "@/lib/format";
+import type { ResolvedDetails } from "@/features/packages/details";
+
+/* DL.pen "Package Details". Packages the design doesn't write up get
+   catalogue facts, generic preparation and the general package FAQ (see
+   resolveDetails in details.ts). */
+interface Props {
+  pkg: ListingPackage;
+  d: ResolvedDetails;
+  item: BookingItem;
+}
+const { pkg, d, item } = Astro.props;
+const discount = discountPct(pkg.price, pkg.originalPrice);
+const reportLine = `${reportLabel(pkg.reporting)} on WhatsApp`;
+const parameters = pkg.parameters;
+---
+<DetailLayout>
+  <TitleCard
+    category={d.category}
+    discount={discount}
+    mostBooked={d.mostBooked}
+    headline={d.headline}
+    subline={d.audience}
+    sublineMobile={d.audienceMobile}
+    intro={d.intro}
+    introMobile={d.introMobile}
+    facts={d.facts}
+  />
+  <MobilePriceCard item={item} discount={discount} reportLine={reportLine} />
+  {
+    d.profiles && (
+      <section aria-labelledby="included-heading" class={detailCard}>
+        <div class="flex flex-col gap-1">
+          <h2 id="included-heading" class={detailCardTitle}>What's included</h2>
+          <p class="text-[13px] text-dl-ink-2 md:text-sm">
+            {parameters} tests across {d.profiles.length} health profiles.
+          </p>
+        </div>
+        <ProfileList items={d.profiles} toggleLabel={`Show all ${d.profiles.length} profiles · ${parameters} tests`}>
+          {({ name, examples, count, icon: Icon }: NonNullable<ResolvedDetails["profiles"]>[number]) => (
+            <div class="flex items-center gap-3.5 rounded-2xl bg-dl-bg px-4 py-3.5">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-dl-red">
+                <Icon class="size-[18px]" aria-hidden="true" />
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-[14.5px] font-bold text-dl-ink">{name}</span>
+                <span class="truncate text-[12.5px] text-dl-muted">{examples}</span>
+              </span>
+              <span class="shrink-0 rounded-full border border-dl-line bg-white px-2.5 py-1 text-xs font-bold text-dl-ink">
+                {count}
+                <span class="hidden md:inline"> {count === 1 ? "test" : "tests"}</span>
+              </span>
+            </div>
+          )}
+        </ProfileList>
+      </section>
+    )
+  }
+  {
+    d.whoShouldBook && (
+      <section aria-labelledby="who-heading" class={detailCard}>
+        <h2 id="who-heading" class={detailCardTitle}>Who should book this package?</h2>
+        <ul class="grid gap-3.5 md:grid-cols-2 md:gap-x-7">
+          {d.whoShouldBook.map((t) => (
+            <li class="flex items-start gap-3 text-[14.5px] leading-[1.45] text-dl-ink md:text-[15px]">
+              <span class="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-dl-green/10 text-dl-green">
+                <Check class="size-3" stroke-width={3} aria-hidden="true" />
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <Preparation intro={d.prepIntro} introMobile={d.prepIntroMobile} steps={d.prep} />
+  <EnquiryCard item={item} name={pkg.title} kind="package" className="flex md:hidden" idPrefix="enquiry-body" client:visible />
+  <FaqCard items={d.faq} />
+  <BookingAside slot="aside" item={item} discount={discount} reportLine={reportLine} kind="package" />
+</DetailLayout>
+<DetailStickyBar item={item} discount={discount} />

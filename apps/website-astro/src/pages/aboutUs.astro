@@ -1,0 +1,48 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import AboutHero from "@/features/about/AboutHero.astro";
+import Journey from "@/features/about/Journey.astro";
+import WhyTrust from "@/features/about/WhyTrust.astro";
+import HowItWorks from "@/components/sections/HowItWorks.astro";
+import FindUsAreas from "@/components/sections/FindUsAreas.astro";
+import PatientReviews from "@/components/sections/PatientReviews.astro";
+import FaqCards from "@/components/sections/FaqCards.astro";
+import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
+import { generalFaq } from "@/lib/faq";
+import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
+
+const metadata: PageMeta = {
+  title: "About Us | Diagnostic Centre in Jamshedpur Since 2010",
+  description:
+    "Diagnos Lab, Sakchi: Jamshedpur's trusted diagnostic centre since 2010. NABL and ISO certified, rated 4.9 from 2,700+ Google reviews.",
+  keywords: [
+    "About Diagnos Lab",
+    "Best Diagnostic Center Jamshedpur",
+    "Trusted Pathology Lab Jamshedpur",
+    "NABL Lab Jamshedpur",
+    "Diagnos Lab History",
+  ],
+  alternates: {
+    canonical: pageUrl("/aboutUs/"),
+  },
+  openGraph: {
+    ...ogDefaults,
+    title: "About Us | Trusted Diagnostic Centre in Jamshedpur",
+    description:
+      "15+ years of diagnostic excellence in Jamshedpur. A 4.9 rating from 2,700+ Google reviews, in-house pathologist, same-day reports.",
+    url: pageUrl("/aboutUs/"),
+  },
+};
+
+/* DL.pen "About Us" (desktop and mobile). */
+---
+<SiteLayout meta={metadata}>
+  <AboutHero />
+  <Journey />
+  <WhyTrust />
+  <HowItWorks />
+  <FindUsAreas tone="muted" staticMap />
+  <PatientReviews tone="white" />
+  <FaqJsonLd items={generalFaq} />
+  <FaqCards items={generalFaq} />
+</SiteLayout>

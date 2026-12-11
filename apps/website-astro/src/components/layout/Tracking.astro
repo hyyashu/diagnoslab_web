@@ -1,0 +1,97 @@
+---
+/* Everything that runs on every page and renders nothing:
+   - Google Tag Manager (tags, triggers and conversions live in the GTM
+     dashboard), and the Google Ads tag when PUBLIC_GADS_ID is set;
+   - where the visitor came from (lib/attribution), saved on landing;
+   - Call and WhatsApp taps: reported as a Google Ads call conversion and
+     saved with the attribution so staff can match them to the call or
+     chat that follows (Leads → Calls & WhatsApp);
+   - PostHog, started once the page is idle (scripts/analytics);
+   - the ReplyBash chat widget.
+   All of it loads after the page has been parsed, so none of it competes
+   with the first paint (Next.js loaded these "afterInteractive"). */
+---
+<script>
+  import { api } from "@/lib/api";
+  import { attribution, captureAttribution } from "@/lib/attribution";
+  import { GADS_ID, trackCall } from "@/lib/gtag";
+  import { capture, sessionId, startAnalytics } from "@/scripts/analytics";
+
+  const GTM_ID = "GTM-5RGKCN4Z";
+
+  function loadScript(src: string, attrs: Record<string, string> = {}) {
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    document.body.appendChild(s);
+  }
+
+  /* Google Tag Manager, plus the Google Ads tag once the account is set
+     up. Both share window.dataLayer. */
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  };
+  window.gtag("js", new Date() as unknown as string);
+  loadScript(`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`);
+  if (GADS_ID) {
+    loadScript(`https://www.googletagmanager.com/gtag/js?id=${GADS_ID}`);
+    window.gtag("config", GADS_ID);
+  }
+
+  /* No 0/O or 1/I, so staff can read the code off a WhatsApp message. */
+  const REF_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function refCode() {
+    const bytes = crypto.getRandomValues(new Uint8Array(4));
+    return "DL-" + Array.from(bytes, (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");
+  }
+
+  /* Adds "(Ref: DL-4K7P)" to the pre-typed WhatsApp message. Runs before
+     the browser follows the link, so the chat opens with the code in it. */
+  function addRef(link: HTMLAnchorElement, code: string) {
+    const original = link.dataset.waHref ?? link.href;
+    link.dataset.waHref = original;
+    try {
+      const url = new URL(original);
+      const text = url.searchParams.get("text")?.trim() || "Hi, I'd like to book a test.";
+      url.searchParams.set("text", `${text} (Ref: ${code})`);
+      link.href = url.toString();
+    } catch {
+      /* Leave the link as it is. */
+    }
+  }
+
+  /* Saves the tap with where the visitor came from. Never blocks or
+     breaks the call. */
+  function saveTap(channel: "call" | "whatsapp", code?: string) {
+    const source: Record<string, string> = { ...attribution() };
+    const session = sessionId();
+    if (session) source.posthog_session_id = session;
+    api
+      .post("/leads/taps", { channel, refCode: code, page: window.location.pathname, source }, { keepalive: true })
+      .catch(() => {});
+  }
+
+  captureAttribution();
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
+    if (link.matches('a[href^="tel:"]')) {
+      trackCall();
+      saveTap("call");
+      capture("contact_channel_selected", { contact_channel: "phone" });
+    } else if (link.matches('a[href*="wa.me"], a[href*="whatsapp"]')) {
+      const code = refCode();
+      addRef(link, code);
+      saveTap("whatsapp", code);
+      capture("contact_channel_selected", { contact_channel: "whatsapp", ref_code: code });
+    }
+  });
+
+  startAnalytics();
+
+  /* ReplyBash chat widget. */
+  loadScript("https://replybash.com/embed.js", { "data-agent-id": "diagnoslab_RQQVD" });
+</script>

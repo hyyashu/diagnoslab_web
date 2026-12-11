@@ -1,0 +1,16 @@
+---
+import DetailFaq from "@/components/detail/DetailFaq.astro";
+import { detailCard, detailCardTitle } from "@/components/detail/detailParts";
+import type { FaqItem } from "@/lib/faq";
+
+/* Test and package detail pages: the "Frequently asked questions" card.
+   Pair it with <FaqJsonLd items={...} /> using the same items. */
+interface Props {
+  items: FaqItem[];
+}
+const { items } = Astro.props;
+---
+<section aria-labelledby="detail-faq-heading" class={`${detailCard} md:gap-3`}>
+  <h2 id="detail-faq-heading" class={detailCardTitle}>Frequently asked questions</h2>
+  <DetailFaq items={items} />
+</section>

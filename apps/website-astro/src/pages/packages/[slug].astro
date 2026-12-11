@@ -1,0 +1,95 @@
+---
+import data from "@/data/packages.json";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import SimilarPackages from "@/features/packages/SimilarPackages.astro";
+import PackageDetail from "@/features/packages/PackageDetail.astro";
+import { featured, toListing } from "@/features/packages/content";
+import { packageDetails, resolveDetails } from "@/features/packages/details";
+import type { ListingPackage } from "@/components/cards/PackageListingCards";
+import DetailBreadcrumb from "@/components/detail/DetailBreadcrumb.astro";
+import { bookingItem } from "@/components/detail/detailParts";
+import CollectionSteps from "@/components/home/CollectionSteps.astro";
+import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { getPackageBySlug } from "@/lib/catalog";
+import { ORG_REF, breadcrumbSchema, detailMeta, pageUrl } from "@/lib/schema";
+import { packageDescription } from "@/lib/metaDescription";
+
+export function getStaticPaths() {
+  return data.packages.map((pkg) => ({
+    params: { slug: pkg.Slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const pkg = data.packages.find((p) => p.Slug === slug)!;
+
+const title = `${pkg.PackageName} Health Package in Jamshedpur`;
+const meta = detailMeta({
+  path: `/packages/${pkg.Slug}/`,
+  title,
+  description: packageDescription({
+    name: pkg.PackageName,
+    price: pkg.DiscountedPrice,
+    parameters: pkg.ParametersCovered,
+    fasting: pkg.Fasting,
+    reporting: pkg.Reporting,
+  }),
+  keywords: [
+    `${pkg.PackageName} package Jamshedpur`,
+    `full body checkup Jamshedpur`,
+    `health package near me`,
+    `${pkg.PackageName} price Jamshedpur`,
+    ...(pkg.Categories ? pkg.Categories.split(", ") : []),
+  ],
+});
+
+const p = getPackageBySlug(slug)!;
+const extra = featured[p.slug as keyof typeof featured];
+const listing: ListingPackage = {
+  ...toListing(p),
+  ...(extra && { summary: extra.summary, includes: [...extra.includes] }),
+};
+
+const content = packageDetails[p.slug];
+const details = resolveDetails(listing, content);
+const item = bookingItem({ kind: "package", ...p });
+
+const packageSchema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: `${pkg.PackageName} Health Package`,
+  url: pageUrl(`/packages/${pkg.Slug}/`),
+  description: pkg.Description,
+  offers: {
+    "@type": "Offer",
+    price: pkg.DiscountedPrice,
+    priceCurrency: "INR",
+    availability: "https://schema.org/InStock",
+    url: pageUrl(`/packages/${pkg.Slug}/`),
+  },
+  provider: ORG_REF,
+};
+
+const breadcrumb = breadcrumbSchema([
+  ["Home", ""],
+  ["Packages", "/packages/"],
+  [`${pkg.PackageName} Health Package`, `/packages/${pkg.Slug}/`],
+]);
+---
+<SiteLayout meta={meta}>
+  <div class="pb-24 md:pb-0">
+    <JsonLd data={packageSchema} />
+    <JsonLd data={breadcrumb} />
+    <FaqJsonLd items={details.faq} />
+    <DetailBreadcrumb parent={{ label: "Health packages", href: "/packages/" }} title={p.title} />
+    <PackageDetail pkg={listing} d={details} item={item} />
+    <CollectionSteps variant="cards" />
+    <SimilarPackages
+      currentSlug={p.slug}
+      compare={content?.compare}
+      subtitle={content?.compareSubtitle}
+      mobileSubtitle={content?.compareSubtitleMobile}
+    />
+  </div>
+</SiteLayout>

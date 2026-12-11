@@ -1,0 +1,80 @@
+---
+import { ArrowUpRight, Clock3, MapPin, Navigation } from "@lucide/astro";
+import MapEmbed from "@/components/sections/MapEmbed.astro";
+import { shell } from "@/components/ui/shell";
+import { allCentres, sakchi } from "@/lib/centres";
+
+/* DL.pen Contact Us "Centres": the three walk-in centres beside the map.
+   The design's pinned map image is the live Sakchi map here. */
+---
+<section aria-labelledby="centres-heading" class="bg-white py-10 md:py-[88px]">
+  <div class={`${shell} grid gap-7 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:items-center lg:gap-14`}>
+    <div class="flex flex-col gap-5 md:gap-7">
+      <div class="flex flex-col gap-2 md:gap-2.5">
+        <h2 id="centres-heading" class="font-display text-[24px] font-extrabold tracking-[-0.03em] text-dl-ink md:text-[36px]">
+          Visit a centre
+        </h2>
+        <p class="text-sm leading-normal text-dl-ink-2 md:text-base">
+          Walk in for a blood test, ultrasound, X-ray or ECG. No appointment needed for most tests.
+        </p>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-dl-line border-y border-dl-line">
+        {
+          allCentres.map((c, i) => (
+            <li class="flex gap-4 py-5 md:gap-[18px] md:py-[22px]">
+              <span
+                class={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+                  i === 0 ? "bg-dl-red text-white" : "bg-dl-red-soft text-dl-red"
+                }`}
+              >
+                <MapPin class="size-5" aria-hidden="true" />
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span class="font-display text-[17px] font-bold text-dl-ink md:text-lg">{c.name.replace("Diagnos Lab, ", "")}</span>
+                  <span
+                    class={`rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold ${
+                      i === 0 ? "bg-dl-red-soft text-dl-red" : "bg-dl-bg text-dl-ink-2"
+                    }`}
+                  >
+                    {c.tag}
+                  </span>
+                </span>
+                <span class="text-[13.5px] leading-normal text-dl-ink-2 md:text-sm">{c.address}</span>
+                <span class="flex flex-wrap items-center gap-x-[18px] gap-y-1.5 pt-0.5">
+                  <span class="flex items-center gap-1.5 text-[13px] text-dl-muted">
+                    <Clock3 class="size-3.5" aria-hidden="true" />
+                    {c.hours}
+                  </span>
+                  <a
+                    href={c.directionsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-1 text-[13px] font-semibold text-dl-red hover:underline"
+                  >
+                    Directions
+                    <ArrowUpRight class="size-3.5" aria-hidden="true" />
+                  </a>
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="relative h-[280px] overflow-hidden rounded-[20px] border border-dl-line md:h-[580px] md:rounded-3xl">
+      <MapEmbed title="Diagnos Lab, Sakchi on Google Maps" src={sakchi.mapSrc} />
+      <a
+        href={sakchi.directionsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-dl-ink px-[18px] py-3 text-[13.5px] font-semibold text-white shadow-lg hover:bg-black md:bottom-6 md:left-6"
+      >
+        <Navigation class="size-[15px]" aria-hidden="true" />
+        Open in Google Maps
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+---
+import Responsive from "@/components/ui/Responsive";
+import { detailCard, detailCardTitle, type PrepStep } from "@/components/detail/detailParts";
+
+/* Test and package detail pages: the "How to prepare" card with numbered
+   steps. */
+interface Props {
+  intro: string;
+  introMobile?: string;
+  steps: PrepStep[];
+}
+const { intro, introMobile, steps } = Astro.props;
+---
+<section aria-labelledby="prep-heading" class={detailCard}>
+  <div class="flex flex-col gap-1">
+    <h2 id="prep-heading" class={detailCardTitle}>How to prepare</h2>
+    <p class="text-[13px] text-dl-ink-2 md:text-sm">
+      <Responsive desktop={intro} mobile={introMobile} />
+    </p>
+  </div>
+  <ol class="flex flex-col gap-4 md:grid md:grid-cols-3 md:gap-3">
+    {
+      steps.map((s, i) => (
+        <li class="flex gap-3 md:flex-col md:gap-2.5 md:rounded-2xl md:border md:border-dl-line md:p-[18px]">
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-dl-red text-[13px] font-extrabold text-white">
+            {i + 1}
+          </span>
+          <span class="flex flex-col gap-1">
+            <span class="text-[15px] font-bold text-dl-ink">{s.title}</span>
+            <span class="text-[13.5px] leading-[1.45] text-dl-ink-2">{s.text}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>

@@ -1,0 +1,93 @@
+---
+import { ArrowRight, CalendarCheck, FileCheck, Microscope, Syringe } from "@lucide/astro";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { contactAttr } from "@/lib/contactSheet";
+
+const steps = [
+  { n: "01", title: "Book a slot", text: "Online, by call or on WhatsApp", icon: CalendarCheck },
+  { n: "02", title: "Sample at home", text: "Phlebotomist visits from 6 AM", icon: Syringe },
+  { n: "03", title: "Tested at lab", text: "Modern, calibrated equipment", icon: Microscope },
+  { n: "04", title: "WhatsApp report", text: "Usually the same day", icon: FileCheck },
+];
+
+/* DL.pen "How It Works": a vertical rail on phones ("Step Row"), a
+   horizontal one beside the intro on desktop ("Step"). The detail pages'
+   version ("cards") sits on the muted background, with each desktop step
+   in a white card and the last step's icon filled. "Book home collection"
+   opens the page's contact sheet. */
+interface Props {
+  variant?: "rail" | "cards";
+}
+const { variant = "rail" } = Astro.props;
+const cards = variant === "cards";
+const cta = { ...contactAttr({ topic: "Home collection" }), class: buttonClass("primary", "md", "w-full md:w-auto") };
+---
+<section aria-labelledby="steps-heading" class={`${cards ? "bg-dl-bg md:py-[76px]" : "bg-white md:py-[104px]"} py-10`}>
+  <div class={`${shell} flex flex-col gap-6 md:flex-row md:items-start md:gap-12 xl:gap-[72px]`}>
+    <div class={`flex flex-col gap-2 md:w-[340px] md:shrink-0 md:gap-5 ${cards ? "xl:w-[440px]" : "xl:w-[380px]"}`}>
+      <h2
+        id="steps-heading"
+        class={`font-display text-2xl font-extrabold leading-[1.15] tracking-[-0.03em] text-dl-ink md:leading-[1.1] ${cards ? "md:text-[32px]" : "md:text-[38px]"}`}
+      >
+        Home sample collection in 4 easy steps
+      </h2>
+      <p class="text-[13.5px] leading-[1.55] text-dl-ink-2 md:text-[15.5px] md:leading-relaxed">
+        <span class="md:hidden">Serving Sakchi, Bistupur, Sonari, Kadma, Telco, Jugsalai and more.</span>
+        <span class="hidden md:inline">Serving Sakchi, Bistupur, Sonari, Kadma, Telco, Jugsalai, Adityapur and more across Jamshedpur.</span>
+      </p>
+      <div class="hidden pt-2 md:block">
+        <button type="button" {...cta}>Book home collection<ArrowRight class="size-4" aria-hidden="true" /></button>
+      </div>
+    </div>
+
+    <ol class={`flex flex-col md:flex-1 md:flex-row ${cards ? "md:gap-4" : "md:gap-6"}`}>
+      {
+        steps.map(({ n, title, text, icon: Icon }, i) => {
+          const last = i === steps.length - 1;
+          return (
+            <li
+              class={`flex gap-4 md:flex-1 md:flex-col ${
+                cards ? "md:gap-4 md:self-start md:rounded-[20px] md:bg-white md:p-[22px]" : "md:gap-[18px]"
+              }`}
+            >
+              <div class={`flex flex-col items-center gap-1.5 md:flex-row md:gap-3 ${cards ? "md:justify-between" : ""}`}>
+                <span
+                  class={`flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] md:size-[52px] ${
+                    cards && last ? "border-dl-red bg-dl-red text-white" : "border-dl-red bg-white text-dl-red"
+                  } ${cards ? "md:size-11 md:rounded-xl md:border-0 " + (last ? "" : "md:bg-dl-red-soft") : ""}`}
+                >
+                  <Icon class="size-[19px] md:size-[22px]" aria-hidden="true" />
+                </span>
+                <span
+                  class={`w-[1.5px] flex-1 ${cards ? "bg-dl-red/25 md:hidden" : "bg-dl-line"} md:h-px md:w-auto ${last ? "invisible" : ""}`}
+                  aria-hidden="true"
+                />
+                {cards && (
+                  <span class="hidden font-display text-[28px] font-extrabold text-dl-line md:block" aria-hidden="true">
+                    {n}
+                  </span>
+                )}
+              </div>
+              <div class={`flex flex-col gap-1 pt-0.5 md:gap-1.5 md:pt-0 ${last ? "" : "pb-6 md:pb-0"}`}>
+                <span
+                  class={`text-[10.5px] font-bold tracking-[0.13em] md:text-xs ${
+                    cards ? "text-dl-muted md:hidden" : "text-dl-red"
+                  }`}
+                >
+                  <span class="md:hidden">STEP </span>{n}
+                </span>
+                <h3 class="font-display text-base font-bold tracking-[-0.015em] text-dl-ink md:text-[19px]">{title}</h3>
+                <p class="text-[13.5px] leading-[1.45] text-dl-ink-2 md:text-sm">{text}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <div class="md:hidden">
+      <button type="button" {...cta}>Book home collection<ArrowRight class="size-4" aria-hidden="true" /></button>
+    </div>
+  </div>
+</section>

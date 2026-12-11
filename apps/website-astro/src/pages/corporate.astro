@@ -1,0 +1,46 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import HeroSection from "@/features/corporate/Hero.astro";
+import OurPartners from "@/features/corporate/Partners.astro";
+import WhyPartner from "@/features/corporate/WhyPartner.astro";
+import FindUsAreas from "@/components/sections/FindUsAreas.astro";
+import FaqCards from "@/components/sections/FaqCards.astro";
+import PatientReviews from "@/components/sections/PatientReviews.astro";
+import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
+import { generalFaq } from "@/lib/faq";
+import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
+
+const metadata: PageMeta = {
+  title: "Corporate Health Testing in Jamshedpur",
+  description:
+    "Corporate wellness and employee health checks from Diagnos Lab, Jamshedpur. On-site camps or in-lab testing for companies across Jharkhand.",
+  keywords: [
+    "Corporate Health Checkup Jamshedpur",
+    "Employee Health Testing Jamshedpur",
+    "Corporate Wellness Jamshedpur",
+    "Bulk Health Testing Jharkhand",
+    "Corporate Lab Partner Jamshedpur",
+  ],
+  alternates: {
+    canonical: pageUrl("/corporate/"),
+  },
+  openGraph: {
+    ...ogDefaults,
+    title: "Corporate Health Testing in Jamshedpur",
+    description:
+      "Employee health check and corporate wellness programmes at Diagnos Lab, Jamshedpur.",
+    url: pageUrl("/corporate/"),
+  },
+};
+
+/* DL.pen "Corporate" (desktop and mobile). */
+---
+<SiteLayout meta={metadata}>
+  <HeroSection />
+  <OurPartners />
+  <WhyPartner />
+  <FindUsAreas />
+  <PatientReviews tone="white" />
+  <FaqJsonLd items={generalFaq} />
+  <FaqCards items={generalFaq} intro="Can't find what you're looking for? Our corporate desk is a call away." />
+</SiteLayout>

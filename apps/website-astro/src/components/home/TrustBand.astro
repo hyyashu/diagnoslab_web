@@ -1,0 +1,46 @@
+---
+import { ShieldCheck, Stethoscope } from "@lucide/astro";
+
+const stats = [
+  { value: "15+", label: "Years serving Jamshedpur" },
+  { value: "2 Lakh+", label: "Tests processed every year" },
+  { value: "60 min", label: "Home collection window" },
+  { value: "12 hrs", label: "Average report turnaround" },
+];
+
+const badges = [
+  { icon: ShieldCheck, text: "ISO certified" },
+  { icon: Stethoscope, text: "Pathologist verified" },
+];
+
+/* DL.pen "Trust Band". The design only has it on phones. */
+---
+<section aria-labelledby="trust-heading" class="flex flex-col gap-6 bg-dl-red px-4 py-10 text-white md:hidden">
+  <div class="flex flex-col gap-3">
+    <p class="text-[11px] font-bold tracking-[0.15em] text-white/70">WHY DIAGNOS LAB</p>
+    <h2 id="trust-heading" class="font-display text-[26px] font-extrabold leading-[1.15] tracking-[-0.03em]">
+      Reports you can trust, from a lab you can visit.
+    </h2>
+    <ul class="flex flex-wrap gap-2 pt-1">
+      {
+        badges.map(({ icon: Icon, text }) => (
+          <li class="flex items-center gap-1.5 rounded-full bg-white/[0.12] px-[11px] py-1.5 text-xs font-semibold">
+            <Icon class="size-3.5" aria-hidden="true" />
+            {text}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-white/20 bg-white/20">
+    {
+      stats.map((s) => (
+        <div class="flex flex-col gap-1 bg-[#DE4540] p-[18px]">
+          <dt class="order-2 text-xs leading-[1.4] text-white/80">{s.label}</dt>
+          <dd class="order-1 font-display text-[28px] font-extrabold tracking-[-0.03em]">{s.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

@@ -1,0 +1,13 @@
+---
+import { shell } from "@/components/ui/shell";
+
+/* Test and package detail pages: the two-column frame. The default slot is
+   the content column; the `aside` slot (a <BookingAside slot="aside">) sits
+   on the right on desktop. */
+---
+<div
+  class={`${shell} grid gap-3.5 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,392px)] md:items-start md:gap-8 md:pt-5 md:pb-16`}
+>
+  <div class="flex min-w-0 flex-col gap-3.5 md:gap-5"><slot /></div>
+  <slot name="aside" />
+</div>

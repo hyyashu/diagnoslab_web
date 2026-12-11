@@ -1,0 +1,87 @@
+---
+import { Activity, Flame, type AstroComponent } from "@lucide/astro";
+import Responsive from "@/components/ui/Responsive";
+import type { DetailFact } from "@/components/detail/detailParts";
+
+/* Test and package detail pages: the title block at the top of the content
+   column (category, discount, headline, intro and the key facts).
+   Full-bleed band on phones, a bordered card on desktop. */
+interface Props {
+  category: string;
+  /* A @lucide/astro icon. */
+  categoryIcon?: AstroComponent;
+  discount: number;
+  mostBooked?: boolean;
+  headline: string;
+  subline?: string;
+  sublineMobile?: string;
+  intro?: string;
+  introMobile?: string;
+  facts: DetailFact[];
+}
+const {
+  category,
+  categoryIcon: CategoryIcon = Activity,
+  discount,
+  mostBooked,
+  headline,
+  subline,
+  sublineMobile,
+  intro,
+  introMobile,
+  facts,
+} = Astro.props;
+---
+<header class="-mx-4 flex flex-col gap-4 bg-linear-to-b from-dl-red-soft to-dl-bg px-4 pt-5 pb-6 md:mx-0 md:gap-5 md:rounded-[24px] md:border md:border-dl-line md:to-white md:p-8">
+  <ul class="flex flex-wrap gap-2 text-xs font-bold">
+    <li class="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-[5px] text-dl-red">
+      <CategoryIcon class="size-[13px]" aria-hidden="true" />
+      {category}
+    </li>
+    {discount > 0 && <li class="rounded-lg bg-dl-green/10 px-2.5 py-[5px] text-dl-green">{discount}% OFF</li>}
+    {
+      mostBooked && (
+        <li class="inline-flex items-center gap-1.5 rounded-lg bg-dl-red px-2.5 py-[5px] text-white">
+          <Flame class="size-[13px]" aria-hidden="true" />
+          MOST BOOKED
+        </li>
+      )
+    }
+  </ul>
+
+  <div class="flex flex-col gap-1.5 md:gap-2">
+    <h1 class="font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-dl-ink md:text-[40px]">
+      {headline}
+    </h1>
+    {
+      subline && (
+        <p class="text-[13px] font-medium text-dl-muted md:text-sm">
+          <Responsive desktop={subline} mobile={sublineMobile} />
+        </p>
+      )
+    }
+    {
+      intro && (
+        <p class="text-[14.5px] leading-[1.55] text-dl-ink-2 md:text-base">
+          <Responsive desktop={intro} mobile={introMobile} />
+        </p>
+      )
+    }
+  </div>
+
+  <ul class="grid grid-cols-2 gap-2.5 md:flex md:gap-3">
+    {
+      facts.map(({ icon: Icon, label, value }) => (
+        <li class="flex items-center gap-3 rounded-2xl border border-dl-line bg-white p-3 md:flex-1 md:p-3.5">
+          <span class="flex size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-dl-red-soft text-dl-red md:size-[38px]">
+            <Icon class="size-[17px] md:size-[18px]" aria-hidden="true" />
+          </span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-[11.5px] font-medium text-dl-muted md:text-xs">{label}</span>
+            <span class="text-sm font-bold text-dl-ink md:text-[15px]">{value}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</header>

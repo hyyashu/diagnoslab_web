@@ -1,0 +1,36 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import ContactHero from "@/features/contact-us/ContactHero.astro";
+import VisitCentre from "@/features/contact-us/VisitCentre.astro";
+import OneInbox from "@/features/contact-us/OneInbox.astro";
+import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
+import { PHONE_DISPLAY } from "@/lib/contact";
+
+const metadata: PageMeta = {
+  title: "Contact Us | Book a Test in Jamshedpur",
+  description:
+    `Contact Diagnos Lab in Sakchi, Jamshedpur for test bookings, home sample collection, corporate wellness, or report queries. Call ${PHONE_DISPLAY}.`,
+  keywords: [
+    "Contact Diagnos Lab",
+    "Book Blood Test Jamshedpur",
+    "Diagnostic Lab Contact Jamshedpur",
+    "Home Collection Booking Jamshedpur",
+    "Lab Phone Number Jamshedpur",
+  ],
+  alternates: {
+    canonical: pageUrl("/contact-us/"),
+  },
+  openGraph: {
+    ...ogDefaults,
+    title: "Contact Us | Book a Test in Jamshedpur",
+    description:
+      "Reach Diagnos Lab in Sakchi, Jamshedpur for bookings and queries.",
+    url: pageUrl("/contact-us/"),
+  },
+};
+---
+<SiteLayout meta={metadata}>
+  <ContactHero />
+  <VisitCentre />
+  <OneInbox />
+</SiteLayout>

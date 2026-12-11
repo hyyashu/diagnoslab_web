@@ -1,0 +1,46 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import { LP_PHONE_HREF } from "@/lib/contact";
+import { contactAttr } from "@/lib/contactSheet";
+
+interface Props {
+  scan: string;
+  /* Starts the lead's scan name: "Ultrasound: NT Scan". */
+  prefix: string;
+  /* Every scan on the page, for the pop-up's "Which scan?" select. */
+  groups: { title: string; options: string[] }[];
+}
+
+/* "Book this scan" on a scan card: opens the page's booking pop-up (a
+   bottom sheet on phones) with this scan chosen in its "Which scan?"
+   select. The phone's back gesture closes the pop-up instead of leaving
+   the page. The WhatsApp message follows the chosen scan. */
+const { scan, prefix, groups } = Astro.props;
+const request = contactAttr({
+  topic: "Book a test",
+  item: { name: scan },
+  choice: {
+    label: "Which scan?",
+    groups,
+    extra: ["Not sure"],
+    initial: scan,
+    sourceKey: "radiology_name",
+    prefix,
+  },
+  phoneHref: LP_PHONE_HREF,
+  whatsapp: {
+    text: `Hi Diagnos Lab, I need an ${prefix.toLowerCase()} but I'm not sure which scan. Can you help?`,
+    chosen: `Hi Diagnos Lab, I want to book: {choice} (${prefix}). Please share the price and available slots.`,
+  },
+  event: "booking_sheet_opened",
+  backCloses: true,
+});
+---
+<button
+  type="button"
+  {...request}
+  class="inline-flex w-fit items-center gap-1.5 rounded-full border border-dl-red/30 bg-white px-3.5 py-2 text-[13px] font-bold text-dl-red transition-colors hover:border-dl-red hover:bg-dl-red hover:text-white"
+>
+  Book this scan
+  <ArrowRight class="size-3.5" aria-hidden="true" />
+</button>

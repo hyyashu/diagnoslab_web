@@ -1,0 +1,46 @@
+---
+import SectionHead from "@/components/ui/SectionHead";
+import LabTestCard, { type LabTest } from "@/components/cards/LabTestCard";
+import { featuredTestSlugs } from "@/components/home/content";
+import { getTestBySlug } from "@/lib/catalog";
+import { shell } from "@/components/ui/shell";
+
+/* DL.pen "Popular Tests". */
+const tests: LabTest[] = featuredTestSlugs
+  .map((slug) => getTestBySlug(slug))
+  .filter((t) => t !== undefined)
+  .map((t) => ({
+    slug: t.slug,
+    title: t.title,
+    description: t.description,
+    price: t.price,
+    originalPrice: t.originalPrice,
+    category: t.category,
+    fasting: t.fasting,
+    reporting: t.reporting,
+  }));
+---
+<section aria-labelledby="tests-heading" class="bg-dl-bg py-9 md:py-24">
+  <div class="flex flex-col gap-5 md:gap-9">
+    <div class={shell}>
+      <SectionHead
+        id="tests-heading"
+        title="Most booked tests"
+        subtitle="Same-day reports on most tests · Home collection available"
+        mobileSubtitle="Same-day reports on most tests"
+        link={{ href: "/tests/", label: "See all" }}
+      />
+    </div>
+    <div class={`${shell} max-md:px-0`}>
+      <ul class="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
+        {
+          tests.map((test) => (
+            <li class="w-[282px] shrink-0 snap-start md:w-auto">
+              <LabTestCard test={test} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

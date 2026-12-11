@@ -1,0 +1,72 @@
+---
+import { Minus, Plus } from "@lucide/astro";
+import type { FaqItem } from "@/lib/faq";
+
+/* Test and package detail pages: the question list inside FaqCard. The
+   first answer starts open; the script at the bottom opens one at a time,
+   as the React state did. */
+interface Props {
+  items: FaqItem[];
+}
+const { items } = Astro.props;
+const open = 0;
+---
+<ul data-detail-faq>
+  {
+    items.map((item, i) => {
+      const on = open === i;
+      return (
+        <li class="border-b border-dl-line py-4 last:border-b-0 md:py-[18px]">
+          <button type="button" aria-expanded={on ? "true" : "false"} class="flex w-full items-center gap-4 text-left">
+            <span class="flex-1 text-[14.5px] font-semibold text-dl-ink md:text-[15.5px]">{item.question}</span>
+            <span
+              class={`flex size-[30px] shrink-0 items-center justify-center rounded-full ${
+                on ? "bg-dl-red-soft text-dl-red" : "bg-dl-bg text-dl-ink-2"
+              }`}
+            >
+              {on ? <Minus class="size-4" aria-hidden="true" /> : <Plus class="size-4" aria-hidden="true" />}
+            </span>
+          </button>
+          {/* Closed answers stay in the HTML, just hidden, so search
+               engines read every answer the FAQ schema lists. */}
+          <p class={`pt-2 pr-11 text-[13.5px] leading-[1.55] text-dl-ink-2 md:text-sm ${on ? "" : "hidden"}`}>{item.answer}</p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<script>
+  /* Lucide's Minus and Plus paths, as the icons above render them. */
+  const MINUS = '<path d="M5 12h14"></path>';
+  const PLUS = `${MINUS}<path d="M12 5v14"></path>`;
+
+  function setOpen(item: HTMLElement, open: boolean) {
+    const button = item.querySelector("button")!;
+    const badge = button.lastElementChild!;
+    const svg = badge.querySelector("svg");
+    button.setAttribute("aria-expanded", String(open));
+    badge.classList.toggle("bg-dl-red-soft", open);
+    badge.classList.toggle("text-dl-red", open);
+    badge.classList.toggle("bg-dl-bg", !open);
+    badge.classList.toggle("text-dl-ink-2", !open);
+    if (svg) {
+      svg.innerHTML = open ? MINUS : PLUS;
+      svg.classList.toggle("lucide-minus", open);
+      svg.classList.toggle("lucide-plus", !open);
+    }
+    item.querySelector(":scope > p")!.classList.toggle("hidden", !open);
+  }
+
+  /* One answer open at a time; a second tap closes it. */
+  document.querySelectorAll<HTMLElement>("[data-detail-faq]").forEach((list) => {
+    const items = [...list.querySelectorAll<HTMLElement>(":scope > li")];
+    items.forEach((item) => {
+      const button = item.querySelector("button")!;
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        items.forEach((other) => setOpen(other, other === item && open));
+      });
+    });
+  });
+</script>

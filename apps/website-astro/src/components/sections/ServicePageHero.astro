@@ -1,0 +1,102 @@
+---
+import { ArrowRight, Clock3, Phone, Star, UserRoundCheck, type AstroComponent } from "@lucide/astro";
+import type { ComponentProps } from "preact";
+import CallbackForm from "@/islands/CallbackForm";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import type { Crumb } from "@/components/ui/Breadcrumbs.astro";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+
+/* `icon` is a @lucide/astro icon. */
+export type ProofPoint = { icon: AstroComponent; value: string; label: string; mobileLabel: string };
+
+const defaultProofPoints: ProofPoint[] = [
+  { icon: Clock3, value: "1–2 hrs", label: "Report turnaround", mobileLabel: "Reports" },
+  { icon: UserRoundCheck, value: "Female", label: "Radiologist available", mobileLabel: "Radiologist" },
+  { icon: Star, value: "4.9", label: "2,700+ Google reviews", mobileLabel: "Google rating" },
+];
+
+interface Props {
+  breadcrumb: Crumb[];
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  /* Scan types shown as chips under the subtitle. */
+  chips?: string[];
+  cta: { label: string; href: string };
+  form: ComponentProps<typeof CallbackForm>;
+  proofPoints?: ProofPoint[];
+}
+
+/* DL.pen "Hero Band" of the radiology and ultrasound pages: copy, proof
+   points and CTAs beside a call-back form (an island).
+   The optional `actions` slot (<Fragment slot="actions">) replaces the CTA
+   buttons; shown above the proof points on every screen size (the Book a
+   Test page's call and WhatsApp buttons). */
+const { breadcrumb, eyebrow, title, subtitle, chips, cta, form, proofPoints = defaultProofPoints } = Astro.props;
+const actions = Astro.slots.has("actions");
+---
+<section class="bg-linear-to-b from-dl-red-soft to-dl-bg">
+  <div class={`${shell} grid gap-6 pt-5 pb-9 md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:items-center md:gap-10 md:py-16 xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-16`}>
+    <div class="flex flex-col gap-5 md:gap-7">
+      <Breadcrumbs items={breadcrumb} />
+
+      <div class="flex flex-col gap-3 md:gap-5">
+        <p class="inline-flex w-fit items-center gap-2 rounded-full border border-dl-line bg-white py-1.5 pl-2.5 pr-3 text-xs font-semibold text-dl-ink-2 md:py-[7px] md:pr-3.5 md:text-[13px]">
+          <span class="size-[7px] rounded-full bg-dl-green md:size-2" aria-hidden="true"></span>
+          {eyebrow}
+        </p>
+        <h1 class="font-display text-[27px] font-extrabold leading-[1.12] tracking-[-0.03em] text-dl-ink md:text-[40px] xl:text-[46px] xl:leading-[1.08]">
+          {title}
+        </h1>
+        <p class="max-w-[600px] text-sm leading-normal text-dl-ink-2 md:text-[17px] md:leading-[1.55]">{subtitle}</p>
+        {
+          chips && (
+            <ul class="flex flex-wrap gap-2">
+              {chips.map((c) => (
+                <li class="rounded-full border border-dl-line bg-white px-3 py-1.5 text-xs font-semibold text-dl-ink-2 md:text-[13px]">
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <slot name="actions" />
+
+      <ul class="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:gap-8">
+        {
+          proofPoints.map(({ icon: Icon, value, label, mobileLabel }) => (
+            <li class="flex flex-col gap-2 rounded-2xl border border-dl-line bg-white p-3 md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0">
+              <span class="flex size-8 items-center justify-center rounded-xl bg-dl-red-soft text-dl-red md:size-11 md:bg-white md:shadow-[0_4px_14px_rgba(22,24,29,0.06)]">
+                <Icon class="size-4 md:size-5" aria-hidden="true" />
+              </span>
+              <span class="flex flex-col">
+                <span class="font-display text-[15px] font-extrabold text-dl-ink md:text-[17px]">{value}</span>
+                <span class="text-[11px] text-dl-muted md:text-[12.5px] md:text-dl-ink-2">
+                  <span class="md:hidden">{mobileLabel}</span>
+                  <span class="hidden md:inline">{label}</span>
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class={actions ? "hidden" : "hidden gap-3 md:flex"}>
+        <a href={cta.href} class={buttonClass("primary", "lg")}>
+          {cta.label}
+          <ArrowRight class="size-4" aria-hidden="true" />
+        </a>
+        <a href={PHONE_HREF} class={buttonClass("neutral", "lg")}>
+          <Phone class="size-4 text-dl-red" aria-hidden="true" />
+          {PHONE_DISPLAY}
+        </a>
+      </div>
+    </div>
+
+    <CallbackForm client:idle {...form} />
+  </div>
+</section>

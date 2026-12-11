@@ -1,0 +1,28 @@
+{
+  "name": "@diagno/website-astro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.7",
+    "@lucide/astro": "^1.90.0",
+    "astro": "^7.5.0",
+    "lucide-preact": "^1.90.0",
+    "posthog-js": "^1.455.2",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "node-html-markdown": "^2.0.0",
+    "node-html-parser": "^9.0.17",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

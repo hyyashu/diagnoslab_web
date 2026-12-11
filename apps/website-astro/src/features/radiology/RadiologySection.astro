@@ -1,0 +1,30 @@
+---
+import ScanCard from "@/components/cards/ScanCard";
+import SectionHead from "@/components/ui/SectionHead";
+import { shell } from "@/components/ui/shell";
+import { scanServices } from "./content";
+
+/* DL.pen radiology "Radiology Services": ultrasound featured, the rest in
+   a four-up grid (a list of compact rows on phones). */
+const [featured, ...rest] = scanServices;
+---
+<section id="radiology-section" aria-labelledby="services-heading" class="bg-white py-10 md:py-24">
+  <div class={`${shell} flex flex-col gap-5 md:gap-9`}>
+    <SectionHead
+      id="services-heading"
+      eyebrow="OUR SERVICES"
+      title="Radiology services"
+      subtitle="Advanced imaging with fast reporting and experienced specialists."
+    />
+    <ScanCard scan={featured} variant="featured" />
+    <ul class="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-4">
+      {
+        rest.map((scan) => (
+          <li>
+            <ScanCard scan={scan} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

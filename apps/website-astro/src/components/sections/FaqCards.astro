@@ -1,0 +1,151 @@
+---
+import { ChevronDown, Minus, Phone, Plus } from "@lucide/astro";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+import type { FaqItem } from "@/lib/faq";
+
+interface Props {
+  items: FaqItem[];
+  intro?: string;
+}
+
+/* The questions DL.pen shows before "View all"; phones skip the Sunday one. */
+const lead = [
+  "How fast will I get my reports?",
+  "Do you provide home sample collection?",
+  "Are reports digital?",
+  "What services do you provide in Jamshedpur?",
+  "Is Diagnos Lab open on Sundays?",
+  "Can I get my reports on WhatsApp?",
+];
+const desktopOnly = "Is Diagnos Lab open on Sundays?";
+
+/* DL.pen "FAQ" (corporate, about): grey question cards, the open one
+   outlined in red, the rest behind "View all". Answers stay in the HTML for
+   the FAQ schema. The first card starts open; the script at the bottom
+   opens one at a time and handles "View all". */
+const { items, intro = "Can't find what you're looking for? Our team is a call away." } = Astro.props;
+const open = 0;
+const all = false;
+const ordered = [
+  ...lead.map((q) => items.find((i) => i.question === q)).filter((i): i is FaqItem => !!i),
+  ...items.filter((i) => !lead.includes(i.question)),
+];
+
+const visibility = (q: string, i: number) => {
+  if (all) return "";
+  if (i >= lead.length) return "hidden";
+  return q === desktopOnly ? "hidden md:block" : "";
+};
+---
+<section aria-labelledby="faq-cards-heading" class="bg-white py-10 md:py-20">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 md:flex-row md:gap-16 md:px-10 xl:px-20">
+    <div class="flex flex-col gap-1.5 md:w-[380px] md:shrink-0 md:gap-3">
+      <p class="text-[11.5px] font-bold tracking-[0.11em] text-dl-red md:text-[12.5px]">FAQ</p>
+      <h2 id="faq-cards-heading" class="font-display text-2xl font-extrabold tracking-[-0.03em] text-dl-ink md:text-[38px]">
+        Questions, answered
+      </h2>
+      <p class="hidden text-[15px] leading-normal text-dl-ink-2 md:block">{intro}</p>
+      <a
+        href={PHONE_HREF}
+        class="mt-2 hidden h-12 w-fit items-center gap-2 rounded-[14px] border-[1.5px] border-dl-ink px-[18px] text-[15px] font-semibold text-dl-ink transition-colors hover:bg-dl-bg md:flex"
+      >
+        <Phone class="size-4" aria-hidden="true" />
+        {PHONE_DISPLAY}
+      </a>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-2.5" data-faq-cards>
+      {
+        ordered.map((item, i) => {
+          const on = open === i;
+          return (
+            <div
+              data-faq-card
+              class={`rounded-2xl border ${on ? "border-dl-red bg-white" : "border-transparent bg-dl-bg"} ${visibility(item.question, i)}`}
+            >
+              <button
+                type="button"
+                aria-expanded={on ? "true" : "false"}
+                class="flex w-full items-center gap-3 px-4 py-[18px] text-left md:px-6 md:py-5"
+              >
+                <span class="flex-1 text-[15px] font-semibold text-dl-ink md:text-base">{item.question}</span>
+                <span
+                  class={`flex size-8 shrink-0 items-center justify-center rounded-full ${
+                    on ? "bg-dl-red text-white" : "bg-white text-dl-ink-2"
+                  }`}
+                >
+                  {on ? <Minus class="size-4" aria-hidden="true" /> : <Plus class="size-4" aria-hidden="true" />}
+                </span>
+              </button>
+              <p
+                class={`px-4 pb-[18px] text-[13.5px] leading-[1.55] text-dl-ink-2 md:px-6 md:pb-5 md:text-[14.5px] ${on ? "" : "hidden"}`}
+              >
+                {item.answer}
+              </p>
+            </div>
+          );
+        })
+      }
+
+      {
+        !all && ordered.length > lead.length && (
+          <button
+            type="button"
+            data-faq-all
+            class="flex h-12 items-center justify-center gap-1.5 rounded-[14px] border border-dl-line text-sm font-bold text-dl-red md:mt-2 md:h-auto md:border-0 md:text-[15px]"
+          >
+            View all {ordered.length} questions
+            <ChevronDown class="size-4" aria-hidden="true" />
+          </button>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Lucide's Minus and Plus paths, as the icons above render them. */
+  const MINUS = '<path d="M5 12h14"></path>';
+  const PLUS = `${MINUS}<path d="M12 5v14"></path>`;
+
+  function setOpen(card: HTMLElement, open: boolean) {
+    const button = card.querySelector("button")!;
+    const badge = button.lastElementChild!;
+    const svg = badge.querySelector("svg");
+    card.classList.toggle("border-dl-red", open);
+    card.classList.toggle("bg-white", open);
+    card.classList.toggle("border-transparent", !open);
+    card.classList.toggle("bg-dl-bg", !open);
+    button.setAttribute("aria-expanded", String(open));
+    badge.classList.toggle("bg-dl-red", open);
+    badge.classList.toggle("text-white", open);
+    badge.classList.toggle("bg-white", !open);
+    badge.classList.toggle("text-dl-ink-2", !open);
+    if (svg) {
+      svg.innerHTML = open ? MINUS : PLUS;
+      svg.classList.toggle("lucide-minus", open);
+      svg.classList.toggle("lucide-plus", !open);
+    }
+    button.nextElementSibling!.classList.toggle("hidden", !open);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-faq-cards]").forEach((list) => {
+    const cards = [...list.querySelectorAll<HTMLElement>(":scope > [data-faq-card]")];
+
+    /* One answer open at a time; a second tap closes it. */
+    cards.forEach((card) => {
+      const button = card.querySelector("button")!;
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        cards.forEach((other) => setOpen(other, other === card && open));
+      });
+    });
+
+    /* "View all" shows every card, the Sunday one on phones too, and goes. */
+    const all = list.querySelector<HTMLElement>(":scope > [data-faq-all]");
+    all?.addEventListener("click", () => {
+      cards.forEach((card) => card.classList.remove("hidden", "md:block"));
+      all.remove();
+    });
+  });
+</script>

@@ -1,0 +1,63 @@
+---
+import { Star } from "@lucide/astro";
+import SectionHead from "@/components/ui/SectionHead";
+import GoogleReviews from "@/components/sections/GoogleReviews.astro";
+import { GOOGLE_REVIEWS_HREF } from "@/lib/contact";
+import { shell } from "@/components/ui/shell";
+
+interface Props {
+  tone?: "white" | "muted";
+  subtitle?: string;
+}
+
+/* DL.pen "Reviews": the heading and rating badge, with live Google
+   reviews from the SociableKit widget. */
+const { tone = "muted", subtitle = "Real reviews from Google" } = Astro.props;
+---
+<section aria-labelledby="reviews-heading" class={`${tone === "muted" ? "bg-dl-bg" : "bg-white"} py-10 md:py-24`}>
+  <div class="flex flex-col gap-5 md:gap-10">
+    <div class={shell}>
+      <SectionHead id="reviews-heading" title="What our patients say" subtitle={subtitle}>
+        <Fragment slot="aside">
+          <a
+            href={GOOGLE_REVIEWS_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex shrink-0 flex-col items-end gap-0.5 md:flex-row md:items-center md:gap-3.5 md:rounded-[20px] md:border md:border-dl-line md:bg-white md:px-[22px] md:py-4"
+          >
+            <span class="flex items-center gap-[5px]">
+              <Star class="size-4 text-dl-star md:hidden" fill="currentColor" aria-hidden="true" />
+              <span class="font-display text-[22px] font-extrabold text-dl-ink md:text-[40px] md:tracking-[-0.04em]">4.9</span>
+              <span class="sr-only">{" out of 5 from"}</span>
+            </span>
+            <span class="flex flex-col gap-1">
+              <span class="hidden gap-[3px] text-dl-star md:flex" aria-hidden="true">
+                {Array.from({ length: 5 }, () => <Star class="size-4" fill="currentColor" />)}
+              </span>
+              <span class="text-[11.5px] text-dl-muted md:text-[13px] md:text-dl-ink-2">
+                <span class="md:hidden">2,700+ reviews</span>
+                <span class="sr-only md:hidden">{" on Google"}</span>
+                <span class="hidden md:inline">2,700+ Google reviews</span>
+              </span>
+            </span>
+          </a>
+        </Fragment>
+      </SectionHead>
+    </div>
+    {/* On phones the widget stacks every review (about 4,000px), so it
+         is cut to a few with a fade and a link to the rest on Google. */}
+    <div class={`${shell} flex flex-col items-center gap-4`}>
+      <div class="w-full max-md:max-h-[880px] max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
+        <GoogleReviews />
+      </div>
+      <a
+        href={GOOGLE_REVIEWS_HREF}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-full border border-dl-line bg-white px-5 py-2.5 text-sm font-bold text-dl-ink hover:border-dl-ink md:hidden"
+      >
+        Read all reviews on Google
+      </a>
+    </div>
+  </div>
+</section>

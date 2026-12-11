@@ -1,0 +1,13 @@
+---
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import { shell } from "@/components/ui/shell";
+
+/* Test and package detail pages: the "Home › Lab Tests › CBC" trail above
+   the detail cards (desktop only). */
+interface Props {
+  parent: { label: string; href: string };
+  title: string;
+}
+const { parent, title } = Astro.props;
+---
+<Breadcrumbs size="detail" items={[{ label: "Home", href: "/" }, parent, { label: title }]} class={`${shell} hidden py-4 md:block`} />

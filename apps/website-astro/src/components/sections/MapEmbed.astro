@@ -1,0 +1,43 @@
+---
+interface Props {
+  src: string;
+  title: string;
+}
+
+/* The Google Maps embed pulls ~450 KB of script and ~370 ms of main-thread
+   work. It sits in the site layout, so it was paid on every page even when
+   nobody scrolled to it. The iframe is now inserted only after the page has
+   finished loading AND the map is within 300px of the viewport; until then
+   the box keeps its size so nothing shifts. */
+const { src, title } = Astro.props;
+---
+<div class="w-full h-full bg-dl-bg" data-map-embed data-src={src} data-title={title}></div>
+
+<script>
+  function show(box: HTMLElement) {
+    const iframe = document.createElement("iframe");
+    iframe.src = box.dataset.src!;
+    iframe.title = box.dataset.title!;
+    iframe.className = "w-full h-full border-0";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    box.append(iframe);
+  }
+
+  function watch() {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          show(entry.target as HTMLElement);
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    document.querySelectorAll<HTMLElement>("[data-map-embed]").forEach((box) => observer.observe(box));
+  }
+
+  if (document.readyState === "complete") watch();
+  else window.addEventListener("load", watch, { once: true });
+</script>

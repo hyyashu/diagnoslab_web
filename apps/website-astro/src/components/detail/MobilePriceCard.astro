@@ -1,0 +1,21 @@
+---
+import PriceBlock from "@/components/detail/PriceBlock.astro";
+import BookingInfo from "@/components/detail/BookingInfo.astro";
+import type { BookingItem } from "@/components/detail/detailParts";
+
+/* Test and package detail pages, phones: price and booking facts at the
+   top of the body; the buttons live in the sticky bar (DetailStickyBar). */
+interface Props {
+  item: BookingItem;
+  discount: number;
+  reportLine: string;
+}
+const { item, discount, reportLine } = Astro.props;
+---
+<section
+  aria-label="Price"
+  class="flex flex-col gap-4 rounded-[20px] border border-dl-line bg-white p-5 shadow-[0_14px_36px_rgba(217,45,39,0.08)] md:hidden"
+>
+  <PriceBlock item={item} discount={discount} />
+  <BookingInfo reportLine={reportLine} />
+</section>

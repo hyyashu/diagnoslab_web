@@ -1,0 +1,165 @@
+---
+import { ArrowUpRight, MessageCircle, Minus, Plus } from "@lucide/astro";
+import { generalFaq, type FaqItem } from "@/lib/faq";
+import { buttonClass } from "@/components/ui/button";
+import { WHATSAPP_HREF } from "@/lib/contact";
+
+interface Props {
+  title?: string;
+  items?: FaqItem[];
+  /* Desktop-only line under the title, with a WhatsApp button. */
+  intro?: string;
+  tone?: "white" | "muted";
+  /* "You may also need" links under the intro. */
+  related?: { label: string; href: string }[];
+  /* WhatsApp link for the intro button, e.g. one with a message typed in. */
+  whatsapp?: string;
+}
+
+/* DL.pen "FAQ" / "FAQ Item". Pair it with <FaqJsonLd items={...} /> using
+   the same items. The first answer starts open; the script at the bottom
+   opens one at a time, as the React state did. */
+const {
+  title = "Questions, answered",
+  items = generalFaq,
+  intro,
+  tone = "white",
+  related,
+  whatsapp = WHATSAPP_HREF,
+} = Astro.props;
+const activeIndex = 0;
+---
+<section aria-labelledby="faq-heading" class={`${tone === "muted" ? "bg-dl-bg" : "bg-white"} py-10 md:py-24`}>
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-4 md:flex-row md:gap-16 md:px-10 xl:px-20">
+    <div class="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-4">
+      <h2
+        id="faq-heading"
+        class="font-display text-[22px] font-extrabold tracking-[-0.03em] text-dl-ink md:text-[38px] md:leading-[1.1]"
+      >
+        {title}
+      </h2>
+      {
+        intro && (
+          <div class="hidden flex-col items-start gap-5 md:flex">
+            <p class="text-[15px] leading-relaxed text-dl-ink-2">{intro}</p>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" class={buttonClass("dark")}>
+              <MessageCircle class="size-4" aria-hidden="true" />
+              Chat with us
+            </a>
+          </div>
+        )
+      }
+      {
+        related && (
+          <div class="order-last flex flex-col gap-3 pt-2 md:order-none">
+            <p class="text-[11px] font-bold tracking-[0.14em] text-dl-muted">YOU MAY ALSO NEED</p>
+            <ul class="flex flex-wrap gap-2">
+              {related.map((r) => (
+                <li>
+                  <a
+                    href={r.href}
+                    class="inline-flex items-center gap-1.5 rounded-full border border-dl-line bg-white px-3.5 py-2 text-[13px] font-semibold text-dl-ink hover:border-dl-ink"
+                  >
+                    {r.label}
+                    <ArrowUpRight class="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="flex flex-1 flex-col gap-2.5" data-faq>
+      {
+        items.map((item, index) => {
+          const isOpen = activeIndex === index;
+          return (
+            <div
+              data-faq-item
+              class={`${item.desktopOnly ? "hidden md:block" : ""} rounded-2xl border bg-white transition-colors ${
+                isOpen ? "border-dl-red" : "border-dl-line"
+              }`}
+            >
+              <button aria-expanded={isOpen ? "true" : "false"} class="flex w-full items-center gap-3 px-[18px] py-[18px] text-left md:px-6">
+                <span class="flex-1 font-display text-[15px] font-bold text-dl-ink md:text-base">
+                  {item.mobileQuestion ? (
+                    <>
+                      <span class="md:hidden">{item.mobileQuestion}</span>
+                      <span class="hidden md:inline">{item.question}</span>
+                    </>
+                  ) : (
+                    item.question
+                  )}
+                </span>
+                <span
+                  class={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isOpen ? "bg-dl-red text-white" : "bg-dl-bg text-dl-ink"
+                  }`}
+                >
+                  {isOpen ? <Minus class="size-4" aria-hidden="true" /> : <Plus class="size-4" aria-hidden="true" />}
+                </span>
+              </button>
+
+              {/* Answers stay in the HTML (the FAQ schema promises them);
+                   the 0fr -> 1fr grid row animates height to auto. */}
+              <div
+                aria-hidden={isOpen ? "false" : "true"}
+                class={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+              >
+                <div class="overflow-hidden">
+                  <p class="px-[18px] pb-[18px] text-[13.5px] leading-relaxed text-dl-ink-2 md:px-6 md:text-[15px]">
+                    {item.answer}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Lucide's Minus and Plus paths, as the icons above render them. */
+  const MINUS = '<path d="M5 12h14"></path>';
+  const PLUS = `${MINUS}<path d="M12 5v14"></path>`;
+
+  function setOpen(item: HTMLElement, open: boolean) {
+    const button = item.querySelector("button")!;
+    const badge = button.lastElementChild!;
+    const svg = badge.querySelector("svg");
+    const answer = button.nextElementSibling!;
+    item.classList.toggle("border-dl-red", open);
+    item.classList.toggle("border-dl-line", !open);
+    button.setAttribute("aria-expanded", String(open));
+    badge.classList.toggle("bg-dl-red", open);
+    badge.classList.toggle("text-white", open);
+    badge.classList.toggle("bg-dl-bg", !open);
+    badge.classList.toggle("text-dl-ink", !open);
+    if (svg) {
+      svg.innerHTML = open ? MINUS : PLUS;
+      svg.classList.toggle("lucide-minus", open);
+      svg.classList.toggle("lucide-plus", !open);
+    }
+    answer.setAttribute("aria-hidden", String(!open));
+    answer.classList.toggle("grid-rows-[1fr]", open);
+    answer.classList.toggle("opacity-100", open);
+    answer.classList.toggle("grid-rows-[0fr]", !open);
+    answer.classList.toggle("opacity-0", !open);
+  }
+
+  /* One answer open at a time; a second tap closes it. */
+  document.querySelectorAll<HTMLElement>("[data-faq]").forEach((list) => {
+    const items = [...list.querySelectorAll<HTMLElement>(":scope > [data-faq-item]")];
+    items.forEach((item) => {
+      const button = item.querySelector("button")!;
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        items.forEach((other) => setOpen(other, other === item && open));
+      });
+    });
+  });
+</script>

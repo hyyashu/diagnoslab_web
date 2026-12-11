@@ -1,0 +1,20 @@
+---
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { generalFaq, type FaqItem } from "@/lib/faq";
+
+/* FAQPage schema for the accordion on the same page; pass the same items. */
+interface Props {
+  items?: FaqItem[];
+}
+const { items = generalFaq } = Astro.props;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+---
+<JsonLd data={schema} />

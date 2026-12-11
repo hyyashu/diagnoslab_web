@@ -1,0 +1,84 @@
+---
+import data from "@/data/tests.json";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import SimilarTests from "@/features/tests/SimilarTests.astro";
+import TestDetail from "@/features/tests/TestDetail.astro";
+import { testDetails } from "@/features/tests/details";
+import DetailBreadcrumb from "@/components/detail/DetailBreadcrumb.astro";
+import CollectionSteps from "@/components/home/CollectionSteps.astro";
+import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { labTestsFaq } from "@/lib/faq";
+import { getTestBySlug } from "@/lib/catalog";
+import { ORG_REF, breadcrumbSchema, detailMeta, pageUrl } from "@/lib/schema";
+import { testDescription } from "@/lib/metaDescription";
+
+function toTitleCase(str: string) {
+  return str.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function getStaticPaths() {
+  return data.tests
+    .filter((test) => test.Slug && test.Slug.trim() !== "")
+    .map((test) => ({ params: { slug: test.Slug } }));
+}
+
+const { slug } = Astro.params;
+const test = data.tests.find((t) => t.Slug === slug)!;
+const t = getTestBySlug(slug)!;
+
+const name = toTitleCase(test.TestName);
+const meta = detailMeta({
+  path: `/tests/${test.Slug}/`,
+  title: `${name} Test in Jamshedpur | Home Collection`,
+  description: testDescription({
+    name: getTestBySlug(test.Slug)?.title ?? name,
+    price: test.DiscountedPrice,
+    fasting: test.Fasting,
+    reporting: test.Reporting,
+  }),
+  keywords: [
+    `${name} test in Jamshedpur`,
+    `${name} near me`,
+    `book ${name} Jamshedpur`,
+    `${name} home collection Jamshedpur`,
+    `${name} price Jamshedpur`,
+    ...(test.Categories ?? []),
+  ],
+});
+
+const content = testDetails[t.slug];
+
+const testSchema = {
+  "@context": "https://schema.org",
+  "@type": "MedicalTest",
+  name: toTitleCase(test.TestName),
+  url: pageUrl(`/tests/${test.Slug}/`),
+  description: `${toTitleCase(test.TestName)} test available at Diagnos Lab, Sakchi Jamshedpur. Home sample collection and same-day digital reports.`,
+  usedToDiagnose: test.Categories?.join(", ") ?? "",
+  provider: ORG_REF,
+};
+
+const breadcrumb = breadcrumbSchema([
+  ["Home", ""],
+  ["Tests", "/tests/"],
+  [`${toTitleCase(test.TestName)} Test`, `/tests/${test.Slug}/`],
+]);
+---
+<SiteLayout meta={meta}>
+  <div class="pb-24 md:pb-0">
+    <JsonLd data={testSchema} />
+    <JsonLd data={breadcrumb} />
+    <FaqJsonLd items={content?.faq ?? labTestsFaq.filter((f) => !f.desktopOnly)} />
+    <DetailBreadcrumb parent={{ label: "Lab tests", href: "/tests/" }} title={t.title} />
+    <TestDetail test={t} d={content} />
+    <CollectionSteps variant="cards" />
+    <SimilarTests
+      currentSlug={t.slug}
+      name={content?.shortName ?? t.title}
+      related={content?.related}
+      subtitle={content?.relatedSubtitle}
+      mobileSubtitle={content?.relatedSubtitleMobile}
+    />
+  </div>
+</SiteLayout>

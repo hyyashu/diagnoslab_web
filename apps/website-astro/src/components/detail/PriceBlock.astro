@@ -1,0 +1,20 @@
+---
+import { rupees } from "@/lib/format";
+import type { BookingItem } from "@/components/detail/detailParts";
+
+/* Test and package detail pages: the price line in MobilePriceCard and
+   BookingAside. */
+interface Props {
+  item: BookingItem;
+  discount: number;
+}
+const { item, discount } = Astro.props;
+---
+<div class="flex flex-col gap-1.5">
+  <p class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+    <span class="font-display text-[30px] font-extrabold tracking-[-0.03em] text-dl-ink md:text-[38px]">{rupees(item.price)}</span>
+    {item.originalPrice > item.price && <s class="text-[15px] font-medium text-dl-muted md:text-[17px]">{rupees(item.originalPrice)}</s>}
+    {discount > 0 && <span class="self-center rounded-lg bg-dl-green/10 px-[9px] py-1 text-xs font-extrabold text-dl-green">{discount}% OFF</span>}
+  </p>
+  <p class="text-[13px] text-dl-ink-2">Home collection charge applies</p>
+</div>

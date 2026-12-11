@@ -1,0 +1,55 @@
+---
+import { ArrowRight, MessageSquareText, Phone } from "@lucide/astro";
+import PriceBlock from "@/components/detail/PriceBlock.astro";
+import BookingInfo from "@/components/detail/BookingInfo.astro";
+import SheetButton from "@/components/detail/SheetButton.astro";
+import type { BookingItem } from "@/components/detail/detailParts";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+
+/* Test and package detail pages, desktop: the sticky booking card,
+   anything the page puts in the default slot under it (the test page's
+   <EnquiryCard> island), then the call-us card. Goes in DetailLayout's
+   `aside` slot. */
+interface Props {
+  item: BookingItem;
+  discount: number;
+  reportLine: string;
+  kind: string;
+}
+const { item, discount, reportLine, kind } = Astro.props;
+---
+<aside aria-label={`Book this ${kind}`} class="sticky top-6 hidden flex-col gap-4 md:flex">
+  <div class="flex flex-col gap-5 rounded-[24px] border border-dl-line bg-white p-7 shadow-[0_14px_36px_rgba(217,45,39,0.08)]">
+    <PriceBlock item={item} discount={discount} />
+    <BookingInfo reportLine={reportLine} />
+    <div class="flex flex-col gap-2.5">
+      <SheetButton
+        item={item}
+        class="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-dl-red text-base font-semibold text-white shadow-[0_8px_20px_rgba(217,45,39,0.25)] transition-colors hover:bg-dl-red-dark"
+      >
+        Book
+        <ArrowRight class="size-[18px]" aria-hidden="true" />
+      </SheetButton>
+      <SheetButton
+        item={item}
+        class="flex h-[50px] items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dl-ink bg-white text-[15px] font-semibold text-dl-ink transition-colors hover:bg-dl-bg"
+      >
+        <MessageSquareText class="size-[18px]" aria-hidden="true" />
+        Have a question? Enquire now
+      </SheetButton>
+    </div>
+  </div>
+  <slot />
+  <a
+    href={PHONE_HREF}
+    class="flex items-center gap-3.5 rounded-[20px] bg-dl-red px-5 py-[18px] text-white transition-colors hover:bg-dl-red-dark"
+  >
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+      <Phone class="size-[18px]" aria-hidden="true" />
+    </span>
+    <span class="flex flex-col gap-0.5">
+      <span class="text-[12.5px] font-medium text-white/80">Not sure which test you need?</span>
+      <span class="font-display text-base font-bold">Call {PHONE_DISPLAY}</span>
+    </span>
+  </a>
+</aside>

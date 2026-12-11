@@ -1,0 +1,52 @@
+---
+import { ArrowUpRight, House, MessageCircle, Phone } from "@lucide/astro";
+import { contactAttr } from "@/lib/contactSheet";
+import { PHONE_HREF, WHATSAPP_HREF } from "@/lib/contact";
+
+/* DL.pen hero "Quick Actions": three shortcuts in one divided bar.
+   "Upload prescription" and "Create your own package" are parked until
+   those features exist (see git history); call and WhatsApp stand in.
+   "Book home collection" opens the page's contact sheet. */
+
+const cell =
+  "group flex flex-col gap-2.5 p-3 text-left transition-colors hover:bg-dl-bg md:gap-3.5 md:p-5";
+const badge =
+  "flex size-[34px] items-center justify-center rounded-[10px] bg-dl-red-soft text-dl-red md:size-10 md:rounded-xl";
+const title = "font-display text-[12.5px] font-bold leading-tight text-dl-ink md:text-[15.5px]";
+const sub = "text-[11px] text-dl-muted md:text-[13px]";
+const arrow = "hidden size-[18px] text-dl-muted group-hover:text-dl-ink md:block";
+---
+<div class="grid grid-cols-3 divide-x divide-dl-line overflow-hidden rounded-[18px] border border-dl-line bg-white md:rounded-[20px]">
+  <button type="button" {...contactAttr({ topic: "Home collection" })} class={cell}>
+    <span class="flex items-center justify-between">
+      <span class={badge}><House class="size-4 md:size-[19px]" aria-hidden="true" /></span>
+      <ArrowUpRight class={arrow} aria-hidden="true" />
+    </span>
+    <span class="flex flex-col gap-0.5">
+      <span class={title}><span class="md:hidden">Home collection</span><span class="hidden md:inline">Book home collection</span></span>
+      <span class={sub}><span class="md:hidden">From 6 AM daily</span><span class="hidden md:inline">Slots from 6 AM, 7 days</span></span>
+    </span>
+  </button>
+
+  <a href={PHONE_HREF} class={cell}>
+    <span class="flex items-center justify-between">
+      <span class={badge}><Phone class="size-4 md:size-[19px]" aria-hidden="true" /></span>
+      <ArrowUpRight class={arrow} aria-hidden="true" />
+    </span>
+    <span class="flex flex-col gap-0.5">
+      <span class={title}><span class="md:hidden">Call us</span><span class="hidden md:inline">Call the lab</span></span>
+      <span class={sub}><span class="md:hidden">Talk to our team</span><span class="hidden md:inline">Ask about tests &amp; prices</span></span>
+    </span>
+  </a>
+
+  <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" class={cell}>
+    <span class="flex items-center justify-between">
+      <span class={badge}><MessageCircle class="size-4 md:size-[19px]" aria-hidden="true" /></span>
+      <ArrowUpRight class={arrow} aria-hidden="true" />
+    </span>
+    <span class="flex flex-col gap-0.5">
+      <span class={title}><span class="md:hidden">WhatsApp</span><span class="hidden md:inline">Chat on WhatsApp</span></span>
+      <span class={sub}><span class="md:hidden">Quick replies</span><span class="hidden md:inline">Get reports &amp; quick replies</span></span>
+    </span>
+  </a>
+</div>

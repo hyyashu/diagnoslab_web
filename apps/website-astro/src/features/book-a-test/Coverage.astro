@@ -1,0 +1,76 @@
+---
+import { ArrowUpRight, MapPin } from "@lucide/astro";
+import { shell } from "@/components/ui/shell";
+import { areas } from "@/lib/catalog";
+import { allCentres } from "@/lib/centres";
+import { HOURS_DISPLAY } from "@/lib/contact";
+
+/* DL.pen "Coverage": the home collection areas beside the three walk-in
+   centres. */
+const servedAreas = areas.map((a) => ({ name: a.name, slug: a.slug as string | null }));
+
+const chip = "inline-flex items-center gap-1.5 rounded-full border border-dl-line bg-dl-bg px-3.5 py-2 text-[13.5px] font-medium text-dl-ink";
+---
+<section aria-labelledby="coverage-heading" class="bg-white py-10 md:py-[72px]">
+  <div class={`${shell} grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16`}>
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-2">
+        <p class="text-xs font-bold tracking-[0.12em] text-dl-red">HOME COLLECTION</p>
+        <h2 id="coverage-heading" class="font-display text-[22px] font-extrabold tracking-[-0.02em] text-dl-ink md:text-[30px]">
+          We come to you, anywhere in Jamshedpur
+        </h2>
+        <p class="max-w-[560px] text-[13.5px] leading-normal text-dl-muted md:text-[15px]">
+          Trained phlebotomists, sealed kits, and slots from 6 AM. Don&apos;t see your area? Call us, we likely cover it.
+        </p>
+      </div>
+      <ul class="flex flex-wrap gap-2.5">
+        {
+          servedAreas.map(({ name, slug }) => (
+            <li>
+              {slug ? (
+                <a href={`/area/${slug}/`} class={`${chip} hover:border-dl-ink`}>
+                  <MapPin class="size-[13px] text-dl-red" aria-hidden="true" />
+                  {name}
+                </a>
+              ) : (
+                <span class={chip}>
+                  <MapPin class="size-[13px] text-dl-red" aria-hidden="true" />
+                  {name}
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-3xl border border-dl-line bg-dl-bg p-5 md:p-6">
+      <h3 class="font-display text-lg font-extrabold text-dl-ink">Prefer to walk in?</h3>
+      <p class="text-[13.5px] text-dl-ink-2">Visit any of our 3 centres · {HOURS_DISPLAY}</p>
+      <ul class="flex flex-col gap-3 pt-1">
+        {
+          allCentres.map((c) => (
+            <li class="flex items-center gap-3.5 rounded-2xl border border-dl-line bg-white p-4">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-dl-red-soft text-dl-red">
+                <MapPin class="size-[18px]" aria-hidden="true" />
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-[14.5px] font-bold text-dl-ink">{c.name}</span>
+                <span class="text-[12.5px] text-dl-muted">{c.shortAddress}</span>
+              </span>
+              <a
+                href={c.directionsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-dl-red hover:underline"
+              >
+                Directions
+                <ArrowUpRight class="size-3.5" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

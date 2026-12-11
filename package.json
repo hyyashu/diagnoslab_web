@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "pnpm --filter @diagno/website dev",
     "build": "pnpm --filter @diagno/website build",
+    "dev:astro": "pnpm --filter @diagno/website-astro dev",
+    "build:astro": "pnpm --filter @diagno/website-astro build",
     "lint": "pnpm --filter @diagno/website lint",
     "deploy:website": "pnpm build && bash apps/website/delopy.sh",
+    "deploy:astro": "pnpm build:astro && bash apps/website-astro/deploy.sh",
     "build:packages": "pnpm --filter @diagno/schemas build && pnpm --filter @diagno/db build",
     "dev:api": "pnpm build:packages && pnpm --filter @diagno/api start:dev",
     "build:api": "pnpm build:packages && pnpm --filter @diagno/api build",

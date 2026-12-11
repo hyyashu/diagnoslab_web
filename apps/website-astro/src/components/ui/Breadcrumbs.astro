@@ -1,0 +1,48 @@
+---
+import { ChevronRight } from "@lucide/astro";
+
+export type Crumb = { label: string; href?: string };
+
+const styles = {
+  /* Page heroes. */
+  hero: { list: "flex-wrap gap-1.5 text-xs md:text-[13px]", item: "gap-1.5" },
+  /* Above the test and package detail cards. */
+  detail: { list: "gap-2.5 text-[13px]", item: "gap-2.5" },
+};
+
+/* The visible "Home › …" trail. The last crumb is the current page;
+   earlier crumbs without an href render as plain text. */
+interface Props {
+  items: Crumb[];
+  size?: keyof typeof styles;
+  class?: string;
+}
+const { items, size = "hero", class: className } = Astro.props;
+const s = styles[size];
+---
+<nav aria-label="Breadcrumb" class={className}>
+  <ol class={`flex items-center text-dl-muted ${s.list}`}>
+    {
+      items.map((crumb, i) => (
+        <li class={`flex items-center ${s.item}`}>
+          {i === items.length - 1 ? (
+            <span aria-current="page" class="font-semibold text-dl-ink">
+              {crumb.label}
+            </span>
+          ) : (
+            <>
+              {crumb.href ? (
+                <a href={crumb.href} class="hover:text-dl-ink">
+                  {crumb.label}
+                </a>
+              ) : (
+                <span>{crumb.label}</span>
+              )}
+              <ChevronRight class="size-3.5" aria-hidden="true" />
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

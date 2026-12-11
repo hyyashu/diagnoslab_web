@@ -1,0 +1,58 @@
+---
+import { Phone, Star } from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Logo from "@/components/ui/Logo.astro";
+import ContactSheetMount from "@/components/layout/ContactSheetMount.astro";
+import { shell } from "@/components/ui/shell";
+import { ADDRESS_DISPLAY, HOURS_DISPLAY, LP_PHONE_DISPLAY as PHONE_DISPLAY, LP_PHONE_HREF as PHONE_HREF } from "@/lib/contact";
+import type { PageMeta } from "@/lib/schema";
+
+/* Chrome for paid landing pages: no site nav, so every click goes to a
+   call, WhatsApp or the call-back form. Calls and WhatsApp are real tel:
+   and wa.me links, so GTM's link-click triggers count them. The phone
+   bottom bar is in each page, since its WhatsApp message names the test. */
+interface Props {
+  meta?: PageMeta;
+}
+const { meta } = Astro.props;
+---
+<BaseLayout meta={meta}>
+  <slot name="head" slot="head" />
+  <header class="border-b border-dl-line bg-white">
+    <div class={`${shell} flex items-center gap-4 py-2.5 md:py-4`}>
+      <Logo priority />
+      <span class="hidden items-center gap-1.5 text-sm sm:flex">
+        <Star class="size-[15px] text-dl-star" fill="currentColor" aria-hidden="true" />
+        <span class="font-bold text-dl-ink">4.9</span>
+        <span class="text-[13px] font-medium text-dl-ink-2">· 2,700+ Google reviews</span>
+      </span>
+      <div class="flex-1" />
+      <a href={PHONE_HREF} class="flex items-center gap-2.5">
+        <span class="flex size-9 items-center justify-center rounded-full bg-dl-red text-white">
+          <Phone class="size-4" aria-hidden="true" />
+        </span>
+        <span class="flex flex-col">
+          <span class="text-[11px] font-medium text-dl-muted">Call to book</span>
+          <span class="text-sm font-bold text-dl-ink md:text-[15px]">{PHONE_DISPLAY}</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main><slot /></main>
+
+  <footer class="bg-dl-ink pb-24 pt-8 text-white/70 md:pb-8">
+    <div class={`${shell} flex flex-col gap-2 text-[13px] md:flex-row md:items-center md:justify-between`}>
+      <p>
+        <span class="font-semibold text-white">Diagnos Lab</span> · {ADDRESS_DISPLAY}
+      </p>
+      <p>
+        {HOURS_DISPLAY} · 
+        <a href="/policy/" class="underline underline-offset-2 hover:text-white">
+          Privacy policy
+        </a>
+      </p>
+    </div>
+  </footer>
+  <ContactSheetMount />
+</BaseLayout>

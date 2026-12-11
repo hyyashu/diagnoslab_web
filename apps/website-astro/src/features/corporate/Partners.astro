@@ -1,0 +1,110 @@
+---
+import { ChevronLeft, ChevronRight } from "@lucide/astro";
+import { shell } from "@/components/ui/shell";
+
+/* Logos from the old partner carousel. The first five sector lines are from
+   DL.pen; the rest describe what each organisation does. */
+const partners: { name: string; sector: string; mobileSector?: string; logo: string }[] = [
+  { name: "Provident Fund", sector: "EPFO · Government", mobileSector: "EPFO", logo: "provident.avif" },
+  { name: "Union Bank of India", sector: "Banking", logo: "union.avif" },
+  { name: "National Metallurgical Laboratory", sector: "CSIR · Research", logo: "nml.avif" },
+  { name: "Linde India", sector: "Industrial gases", logo: "linde.avif" },
+  { name: "Akin Care", sector: "Senior services", logo: "akincare-logo.avif" },
+  { name: "Tata Zoological", sector: "Zoological park", logo: "tataZoo.avif" },
+  { name: "Arcofemi Health Care (Medi Wheel)", sector: "Health checkups", logo: "mediwheel-logo.avif" },
+  { name: "Care And Cure Primary Care", sector: "Primary care", logo: "care.avif" },
+  { name: "Ekincare", sector: "Corporate wellness", logo: "ekincare_logo.avif" },
+  { name: "Health Wealth Management", sector: "Health benefits", logo: "healthwealth.avif" },
+  { name: "Healthindia Allied Services", sector: "Health insurance TPA", logo: "HealthIndia.avif" },
+  { name: "Life Cell International", sector: "Stem cell banking", logo: "LifeCell.avif" },
+  { name: "Maggnessa Health Care", sector: "Healthcare", logo: "meggnessa.avif" },
+  { name: "Medipiper Technologies", sector: "Health technology", logo: "MedPiper.avif" },
+  { name: "Tata Steel Zoo", sector: "Zoological park", logo: "TataSteel.avif" },
+  { name: "Tata 1mg", sector: "Corporate wellness", logo: "tata.avif" },
+];
+
+/* What next/image `fill` put on the <img>: it covers its positioned parent. */
+const fill = "position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent";
+
+/* DL.pen corporate "Partners": "Trusted by teams across Jharkhand", a
+   sliding row of partner cards with arrows on desktop and swipe on phones.
+   The row is a native scroller with CSS scroll-snap (it was an Embla
+   carousel); the script below only moves it one card per arrow click.
+   On phones the list is as wide as its cards (w-max) so the scroller's
+   right padding shows after the last card, as Embla's did. */
+---
+<section aria-labelledby="partners-heading" class="border-b border-dl-line bg-white py-8 md:py-12" data-partners>
+  <div class={`${shell} flex flex-col gap-4 md:gap-6`}>
+    <div class="flex items-center justify-between">
+      <h2 id="partners-heading" class="text-[11.5px] font-bold tracking-[0.11em] text-dl-muted md:text-[12.5px]">
+        TRUSTED BY TEAMS ACROSS JHARKHAND
+      </h2>
+      <div class="hidden gap-2 md:flex">
+        <button
+          type="button"
+          data-partners-prev
+          aria-label="Previous partners"
+          class="flex size-[38px] items-center justify-center rounded-full border border-dl-line bg-white text-dl-ink hover:border-dl-ink"
+        >
+          <ChevronLeft class="size-[17px]" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          data-partners-next
+          aria-label="Next partners"
+          class="flex size-[38px] items-center justify-center rounded-full bg-dl-ink text-white hover:bg-black"
+        >
+          <ChevronRight class="size-[17px]" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="no-scrollbar -mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 md:mx-0 md:scroll-px-0 md:px-0"
+      data-partners-track
+    >
+      <ul class="flex w-max gap-3 md:w-auto md:gap-4">
+        {
+          partners.map(({ name, sector, mobileSector, logo }) => (
+            <li class="flex h-[84px] w-[240px] shrink-0 snap-start items-center gap-3.5 rounded-[18px] bg-dl-bg px-4 md:h-24 md:w-[calc((100%-64px)/5)] md:px-[18px]">
+              {/* Wider than the design's square slot so wordmark logos stay legible. */}
+              <span class="relative h-12 w-16 shrink-0 overflow-hidden rounded-[14px] border border-dl-line bg-white md:h-[52px] md:w-[68px]">
+                <img
+                  src={`/images/tie-ups/${logo}`}
+                  alt={`${name} logo`}
+                  loading="lazy"
+                  decoding="async"
+                  class="object-contain p-1.5"
+                  style={fill}
+                />
+              </span>
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="line-clamp-3 text-sm font-bold leading-tight text-dl-ink md:text-[14.5px]">{name}</span>
+                <span class="text-xs text-dl-muted">
+                  <span class="md:hidden">{mobileSector ?? sector}</span>
+                  <span class="hidden md:inline">{sector}</span>
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Prev/next move the row by one card (its width plus the gap), as
+     Embla's scrollPrev/scrollNext did; scroll-snap settles it on a card. */
+  document.querySelectorAll<HTMLElement>("[data-partners]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-partners-track]");
+    if (!track) return;
+    const step = () => {
+      const [a, b] = track.querySelectorAll("li");
+      return a && b ? b.getBoundingClientRect().left - a.getBoundingClientRect().left : track.clientWidth;
+    };
+    const move = (dir: 1 | -1) => track.scrollBy({ left: dir * step(), behavior: "smooth" });
+    root.querySelector("[data-partners-prev]")?.addEventListener("click", () => move(-1));
+    root.querySelector("[data-partners-next]")?.addEventListener("click", () => move(1));
+  });
+</script>

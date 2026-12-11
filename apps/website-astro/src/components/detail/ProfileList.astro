@@ -1,0 +1,62 @@
+---
+import { ChevronDown } from "@lucide/astro";
+
+/* Package detail page: the "What's included" profiles. Phones show the
+   first few profiles and a "Show all" toggle (the script at the bottom);
+   desktop always shows every profile in two columns.
+
+   The React version took the items as rendered nodes. Here the default
+   slot is a function that renders one item, and each result is wrapped in
+   the list's <li>:
+
+     <ProfileList items={profiles} toggleLabel="Show all 9 profiles">
+       {(p) => <div class="…">{p.name}</div>}
+     </ProfileList>
+*/
+interface Props {
+  items: unknown[];
+  toggleLabel: string;
+  initial?: number;
+}
+const { items, toggleLabel, initial = 6 } = Astro.props;
+const all = false;
+const rendered = await Promise.all(items.map((item, i) => Astro.slots.render("default", [item, i])));
+---
+<ul class="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2" data-profile-list>
+  {rendered.map((html, i) => <li class={`min-w-0 ${!all && i >= initial ? "hidden md:block" : ""}`} set:html={html} />)}
+</ul>
+{
+  items.length > initial && (
+    <button
+      type="button"
+      aria-expanded="false"
+      data-profile-toggle={toggleLabel}
+      data-initial={initial}
+      class="flex h-[46px] items-center justify-center gap-2 rounded-xl border border-dl-line text-sm font-bold text-dl-red md:hidden"
+    >
+      {all ? "Show fewer" : toggleLabel}
+      <ChevronDown class={`size-4 transition-transform ${all ? "rotate-180" : ""}`} aria-hidden="true" />
+    </button>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-profile-toggle]").forEach((button) => {
+    const list = button.previousElementSibling;
+    if (!list?.matches("[data-profile-list]")) return;
+    const extra = [...list.children].slice(Number(button.dataset.initial));
+    const label = [...button.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+    const chevron = button.querySelector("svg");
+
+    button.addEventListener("click", () => {
+      const all = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(all));
+      extra.forEach((li) => {
+        li.classList.toggle("hidden", !all);
+        li.classList.toggle("md:block", !all);
+      });
+      if (label) label.textContent = all ? "Show fewer" : button.dataset.profileToggle!;
+      chevron?.classList.toggle("rotate-180", all);
+    });
+  });
+</script>

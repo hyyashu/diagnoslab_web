@@ -1,0 +1,144 @@
+---
+import { ChevronLeft, ChevronRight, ImageIcon } from "@lucide/astro";
+import { shell } from "@/components/ui/shell";
+
+export type LpPhoto = {
+  /* Path under /public, e.g. /images/ultrasound/room.avif. Leave out to
+     show a grey placeholder until the photo is ready. */
+  src?: string;
+  alt: string;
+};
+
+interface Props {
+  title: string;
+  photos: LpPhoto[];
+}
+
+/* What next/image `fill` put on the <img>: it covers its positioned parent. */
+const fill = "position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent";
+
+/* Photo slider: swipe on phones (the next photo peeks in so people know
+   to swipe), arrows on larger screens, dots everywhere. The row is a
+   native scroller with CSS scroll-snap (it was an Embla carousel). The
+   script below counts the stops, as Embla's trimmed snaps did: the arrows
+   and dots stay hidden while every photo fits on screen. The list is the
+   scroller, so its right padding shows after the last photo. */
+const { title, photos } = Astro.props;
+const arrow =
+  "flex size-[38px] items-center justify-center rounded-full border border-dl-line bg-white text-dl-ink hover:border-dl-ink disabled:opacity-40";
+---
+{/* No visible heading; `title` names the slider for screen readers. */}
+<section aria-label={title} aria-roledescription="carousel" class="bg-white py-10 md:py-16" data-gallery>
+  <div class={`${shell} flex flex-col gap-5 md:gap-6`}>
+    <div class="hidden justify-end md:flex" data-gallery-arrows hidden>
+      <div class="flex gap-2">
+        <button type="button" data-gallery-prev disabled aria-label="Previous photo" class={arrow}>
+          <ChevronLeft class="size-[17px]" aria-hidden="true" />
+        </button>
+        <button type="button" data-gallery-next aria-label="Next photo" class={arrow}>
+          <ChevronRight class="size-[17px]" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <div class="-mx-4 md:mx-0">
+      <ul
+        class="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 md:scroll-px-0 md:gap-4 md:px-0"
+        data-gallery-track
+      >
+        {
+          photos.map((p, i) => (
+            <li
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${photos.length}`}
+              class="relative aspect-[3/4] w-[78%] shrink-0 snap-start overflow-hidden rounded-[20px] bg-dl-bg sm:w-[calc((100%-12px)/2)] md:w-[calc((100%-32px)/3)] lg:w-[calc((100%-48px)/4)]"
+            >
+              {p.src ? (
+                <img
+                  src={p.src}
+                  alt={p.alt}
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                  class="object-cover"
+                  style={fill}
+                />
+              ) : (
+                <span class="flex size-full flex-col items-center justify-center gap-2 border border-dashed border-dl-line text-dl-muted">
+                  <ImageIcon class="size-8" aria-hidden="true" />
+                  <span class="px-4 text-center text-[13px] font-semibold">{p.alt}</span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="flex justify-center gap-1.5" data-gallery-dots hidden></div>
+  </div>
+</section>
+
+<script>
+  /* Only the first photos are on screen at load (<img loading>, above).
+     Stops are where each photo starts, capped at the end of the row, so
+     the last few photos share one stop. */
+  document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-gallery-track]");
+    const arrows = root.querySelector<HTMLElement>("[data-gallery-arrows]");
+    const prev = root.querySelector<HTMLButtonElement>("[data-gallery-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-gallery-next]");
+    const dots = root.querySelector<HTMLElement>("[data-gallery-dots]");
+    if (!track || !arrows || !prev || !next || !dots) return;
+    const slides = [...track.children] as HTMLElement[];
+    let snaps: number[] = [];
+    let selected = -1;
+
+    const go = (i: number) => track.scrollTo({ left: snaps[i], behavior: "smooth" });
+
+    const select = () => {
+      const left = track.scrollLeft;
+      let i = 0;
+      snaps.forEach((s, j) => Math.abs(s - left) < Math.abs(snaps[i] - left) && (i = j));
+      if (i === selected) return;
+      selected = i;
+      prev.disabled = i === 0;
+      next.disabled = i === snaps.length - 1;
+      [...dots.children].forEach((dot, j) => {
+        dot.setAttribute("aria-current", String(j === i));
+        dot.firstElementChild!.className = `block h-2 rounded-full transition-all ${j === i ? "w-5 bg-dl-red" : "w-2 bg-dl-line"}`;
+      });
+    };
+
+    const measure = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const first = slides[0]?.offsetLeft ?? 0;
+      const stops = slides.map((s) => Math.min(Math.max(s.offsetLeft - first, 0), Math.max(max, 0)));
+      snaps = stops.filter((s, i) => i === 0 || s - stops[i - 1] > 1);
+      const many = snaps.length > 1;
+      arrows.hidden = !many;
+      dots.hidden = !many;
+      dots.replaceChildren(
+        ...snaps.map((_, i) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "flex h-6 items-center px-1";
+          dot.setAttribute("aria-label", `Go to photo ${i + 1}`);
+          dot.append(document.createElement("span"));
+          dot.addEventListener("click", () => go(i));
+          return dot;
+        }),
+      );
+      selected = -1;
+      select();
+    };
+
+    prev.addEventListener("click", () => go(Math.max(selected - 1, 0)));
+    next.addEventListener("click", () => go(Math.min(selected + 1, snaps.length - 1)));
+    let frame = 0;
+    track.addEventListener("scroll", () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(select);
+    });
+    new ResizeObserver(measure).observe(track);
+  });
+</script>

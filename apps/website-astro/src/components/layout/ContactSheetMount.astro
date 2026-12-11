@@ -1,0 +1,27 @@
+---
+import ContactSheet from "@/islands/ContactSheet";
+
+/* The page's one contact sheet. Its code loads when the browser is idle;
+   the click listener below is tiny and runs straight away, so a tap on a
+   Book button before then is not lost. */
+---
+<ContactSheet client:idle />
+
+<script>
+  import { capture } from "@/scripts/analytics";
+  import { openContactSheet, type ContactRequest } from "@/lib/contactSheet";
+
+  document.addEventListener("click", (e) => {
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>("[data-contact]");
+    if (!el) return;
+    e.preventDefault();
+    let request: ContactRequest = {};
+    try {
+      request = JSON.parse(el.dataset.contact || "{}");
+    } catch {
+      /* Open with the defaults. */
+    }
+    if (request.event) capture(request.event);
+    openContactSheet(request);
+  });
+</script>

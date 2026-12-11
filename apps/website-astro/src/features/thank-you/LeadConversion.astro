@@ -1,0 +1,23 @@
+---
+/* Renders nothing: the script fires the Google Ads lead conversion once
+   per submitted form. */
+---
+<script>
+  import { trackLead } from "@/lib/gtag";
+  import { clearLeadSubmitted, hasLeadSubmitted } from "@/lib/leadConversion";
+
+  /* Fires the Google Ads lead conversion once per submitted form. The gtag
+     function is set up by the site's tracking script, which may run after
+     this one, so this waits for it (up to 5 seconds). The flag is cleared
+     only when the conversion is sent, so a refresh, the back button or a
+     direct visit never counts a second lead. */
+  if (hasLeadSubmitted()) {
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      if (!window.gtag && ++tries < 50) return;
+      window.clearInterval(timer);
+      clearLeadSubmitted();
+      trackLead();
+    }, 100);
+  }
+</script>

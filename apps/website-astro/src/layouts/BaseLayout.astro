@@ -1,0 +1,32 @@
+---
+import "@/styles/global.css";
+import Seo from "@/components/seo/Seo.astro";
+import Tracking from "@/components/layout/Tracking.astro";
+import type { PageMeta } from "@/lib/schema";
+
+/* The document shell every page shares: <head> with the page's SEO tags,
+   and the site-wide tracking at the end of <body>. Pages pass their own
+   head extras (an LCP image preload, an inline script that must run before
+   GTM) in the "head" slot. */
+interface Props {
+  meta?: PageMeta;
+}
+const { meta } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo meta={meta} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
+    {/* The header logo, above the fold on every page (Next preloaded it
+        for the logo's `priority`). */}
+    <link rel="preload" as="image" href="/images/diagnoslogo-header.avif" />
+    <slot name="head" />
+  </head>
+  <body class="antialiased">
+    <slot />
+    <Tracking />
+  </body>
+</html>

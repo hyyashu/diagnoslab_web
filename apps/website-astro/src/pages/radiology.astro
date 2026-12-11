@@ -1,0 +1,63 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import ServicePageHero from "@/components/sections/ServicePageHero.astro";
+import RadiologySection from "@/features/radiology/RadiologySection.astro";
+import WhyPoints from "@/components/sections/WhyPoints.astro";
+import FindUsPanel from "@/components/sections/FindUsPanel.astro";
+import PatientReviews from "@/components/sections/PatientReviews.astro";
+import Faq from "@/components/sections/Faq.astro";
+import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
+import { radiologyFaq } from "@/lib/faq";
+import { scanServices, whyPoints } from "@/features/radiology/content";
+import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
+
+const metadata: PageMeta = {
+  title: "Radiology in Jamshedpur | Ultrasound, X-Ray, ECG, Echo",
+  description:
+    `Ultrasound by a female radiologist, digital X-ray, ECG, 2D ECHO and PFT at Diagnos Lab, Sakchi. Reports in 1–2 hours. Ultrasound Mon–Sat.`,
+  keywords: [
+    "Radiology Services in Jamshedpur",
+    "Ultrasound in Jamshedpur",
+    "X-Ray in Jamshedpur",
+    "ECG in Jamshedpur",
+    "Diagnostic Center in Jamshedpur",
+  ],
+  alternates: {
+    canonical: pageUrl("/radiology/"),
+  },
+  openGraph: {
+    ...ogDefaults,
+    title: "Radiology Services in Jamshedpur",
+    description:
+      "Book radiology services at Diagnos Lab in Jamshedpur: Ultrasound, X-Ray, ECG, and PFT with fast reporting and experienced specialists.",
+    url: pageUrl("/radiology/"),
+  },
+};
+---
+<SiteLayout meta={metadata}>
+  <ServicePageHero
+    breadcrumb={[{ label: "Home", href: "/" }, { label: "Radiology" }]}
+    eyebrow="Radiology in Jamshedpur · Walk-ins welcome"
+    title="Ultrasound, X-Ray, ECG, ECHO & PFT, with reports in 1–2 hours"
+    subtitle="Modern digital equipment, experienced radiologists and a dedicated female radiologist, all under one roof in Sakchi."
+    cta={{ label: "Book a scan", href: "#radiology-section" }}
+    form={{ services: scanServices.map((s) => s.title) }}
+  />
+  <RadiologySection />
+  <WhyPoints
+    title="Why patients in Jamshedpur choose us for imaging"
+    mobileTitle="Why patients choose us for imaging"
+    subtitle="Trusted by thousands of patients for accurate radiology services, with reports your doctor can act on the same day."
+    mobileSubtitle="Trusted by thousands of patients across Jamshedpur."
+    points={whyPoints}
+  />
+  <FindUsPanel />
+  <PatientReviews tone="white" />
+  <FaqJsonLd items={radiologyFaq} />
+  <Faq
+    title="Radiology FAQs"
+    items={radiologyFaq}
+    intro="Still unsure? Message us on WhatsApp and our team will help you pick the right scan."
+    tone="muted"
+  />
+</SiteLayout>

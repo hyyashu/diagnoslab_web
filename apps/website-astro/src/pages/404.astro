@@ -1,0 +1,179 @@
+---
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Droplet,
+  FileDown,
+  FlaskConical,
+  House,
+  MapPin,
+  PackageCheck,
+  Phone,
+  ScanLine,
+  TestTubeDiagonal,
+  type AstroComponent,
+} from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Navbar from "@/components/layout/Navbar.astro";
+import Footer from "@/components/layout/Footer.astro";
+import ContactSheetMount from "@/components/layout/ContactSheetMount.astro";
+import SiteSearch from "@/islands/SiteSearch";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { PHONE_DISPLAY, PHONE_HREF, WHATSAPP_HREF } from "@/lib/contact";
+
+const reportRows = [
+  { test: "Page lookup", result: "404", range: "200", flagged: true },
+  { test: "Link status", result: "Broken", range: "Working", flagged: true },
+  { test: "Your health", result: "Not affected", range: "–", flagged: false },
+];
+
+const destinations: { title: string; text: string; href: string; icon: AstroComponent; tone: string; external?: boolean }[] = [
+  { title: "Book a blood test", text: "Home collection from 6 AM", href: "/book-a-test/", icon: Droplet, tone: "bg-dl-red-soft text-dl-red" },
+  { title: "Health packages", text: "Full body, diabetes, heart & more", href: "/packages/", icon: PackageCheck, tone: "bg-dl-green/10 text-dl-green" },
+  { title: "Radiology & scans", text: "Ultrasound, X-Ray, ECG, ECHO", href: "/radiology/", icon: ScanLine, tone: "bg-dl-red-soft text-dl-red" },
+  { title: "Get your reports", text: "Sent to your WhatsApp automatically", href: WHATSAPP_HREF, icon: FileDown, tone: "bg-dl-ink/5 text-dl-ink", external: true },
+  { title: "Contact & centres", text: "Sakchi, Jugsalai, Adityapur", href: "/contact-us/", icon: MapPin, tone: "bg-dl-ink/5 text-dl-ink" },
+];
+
+const card = "group flex h-full flex-col gap-[18px] rounded-2xl border border-dl-line bg-dl-bg p-5 transition-colors hover:border-dl-ink/40";
+
+/* DL.pen "Diagnos Lab - 404 Not Found". Built to out/404.html, which
+   .htaccess serves for every unmatched URL. It doesn't use SiteLayout (the
+   Next.js page sat outside the (site) layout): it brings its own header and
+   footer, without the business JSON-LD or the floating call buttons. It
+   keeps the site's default title and description, with a plain noindex as
+   Next added. */
+---
+<BaseLayout>
+  <meta slot="head" name="robots" content="noindex" />
+  <Navbar />
+  <main>
+    <section class="overflow-hidden bg-linear-to-b from-dl-red-soft to-dl-bg">
+      <div class={`${shell} grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-10 pb-14 lg:grid-cols-[minmax(0,1fr)_500px] lg:gap-20 lg:pt-[88px] lg:pb-24`}>
+        <div class="flex flex-col gap-6 md:gap-7">
+          <p class="inline-flex w-fit items-center gap-2 rounded-full border border-dl-line bg-white px-3 py-1.5 text-xs font-semibold text-dl-red md:text-[13px]">
+            <TestTubeDiagonal class="size-3.5" aria-hidden="true" />
+            Error 404 · Page not found
+          </p>
+          <div class="flex flex-col gap-3 md:gap-4">
+            <h1 class="font-display text-[34px] font-extrabold leading-[1.08] tracking-[-0.035em] text-dl-ink md:text-[54px] md:leading-[1.05]">
+              This page didn't make it to the lab.
+            </h1>
+            <p class="max-w-[600px] text-[15px] leading-normal text-dl-ink-2 md:text-[17px] md:leading-[1.55]">
+              The link may be old, mistyped or the page has moved. Your booking and reports are safe, so let's
+              get you where you were going.
+            </p>
+          </div>
+          <div class="max-w-[560px]">
+            <SiteSearch variant="hero" client:idle />
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <a href="/" class={buttonClass("primary", "lg")}>
+              <House class="size-[17px]" aria-hidden="true" />
+              Back to homepage
+            </a>
+            <a href={PHONE_HREF} class={buttonClass("neutral", "lg")}>
+              <Phone class="size-[17px] text-dl-red" aria-hidden="true" />
+              Call {PHONE_DISPLAY}
+            </a>
+          </div>
+        </div>
+
+        <div aria-hidden="true" class="mx-auto w-full max-w-[480px] -rotate-[2.5deg] lg:mx-0">
+          <div class="overflow-hidden rounded-md border border-dl-line bg-white shadow-[0_24px_56px_rgba(217,45,39,0.12)]">
+            <div class="flex items-center justify-between bg-dl-red px-5 py-4 text-white md:px-6 md:py-[18px]">
+              <span class="flex items-center gap-2 font-display text-[15px] font-extrabold">
+                <FlaskConical class="size-4" />
+                Diagnos Lab
+              </span>
+              <span class="text-[11px] font-bold tracking-[0.1em] text-white/80">TEST REPORT</span>
+            </div>
+            <dl class="grid grid-cols-3 gap-4 border-b border-dl-line px-5 py-4 md:px-6 md:py-[18px]">
+              {
+                [
+                  ["PATIENT", "You"],
+                  ["SAMPLE ID", "#404"],
+                  ["COLLECTED", "Just now"],
+                ].map(([k, v]) => (
+                  <div class="flex flex-col gap-[3px]">
+                    <dt class="text-[10.5px] font-semibold tracking-[0.06em] text-dl-muted">{k}</dt>
+                    <dd class="text-sm font-bold text-dl-ink">{v}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <div class="px-5 pt-1.5 pb-1 md:px-6">
+              <div class="grid grid-cols-[1fr_130px_80px] border-b border-dl-line py-2.5 text-[10.5px] font-semibold tracking-[0.06em] text-dl-muted">
+                <span>TEST</span>
+                <span>RESULT</span>
+                <span class="text-right">REF. RANGE</span>
+              </div>
+              {
+                reportRows.map(({ test, result, range, flagged }, i) => (
+                  <div
+                    class={`grid grid-cols-[1fr_130px_80px] items-center py-3.5 text-sm ${i < reportRows.length - 1 ? "border-b border-dl-line" : ""}`}
+                  >
+                    <span class="font-medium text-dl-ink">{test}</span>
+                    <span class={`flex items-center gap-1.5 font-bold ${flagged ? "text-dl-red" : "text-dl-green"}`}>
+                      {result}
+                      {flagged && <ArrowDown class="size-3.5" />}
+                    </span>
+                    <span class="text-right text-dl-ink-2">{range}</span>
+                  </div>
+                ))
+              }
+            </div>
+            <div class="flex flex-col gap-1.5 border-y border-dl-line bg-dl-bg px-5 pt-4 pb-5 md:px-6">
+              <span class="text-[10.5px] font-semibold tracking-[0.06em] text-dl-muted">INTERPRETATION</span>
+              <p class="text-[13.5px] leading-normal text-dl-ink-2">
+                Page has moved or never existed. No fasting, no follow-up needed. Just pick a link below.
+              </p>
+            </div>
+            <div class="flex items-center justify-between px-5 py-3.5 md:px-6">
+              <span class="text-xs text-dl-muted">Verified by the web team</span>
+              <span class="-rotate-6 rounded-md border-[1.5px] border-dl-red px-2.5 py-1 text-[11px] font-extrabold tracking-[0.08em] text-dl-red">
+                NOT FOUND
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="destinations-heading" class="border-t border-dl-line bg-white">
+      <div class={`${shell} flex flex-col gap-6 pt-10 pb-14 md:gap-7 md:pt-16 md:pb-24`}>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="destinations-heading" class="font-display text-[22px] font-extrabold tracking-[-0.02em] text-dl-ink md:text-[28px]">
+            Maybe you were looking for…
+          </h2>
+          <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" class="text-sm text-dl-ink-2 underline-offset-2 hover:text-dl-ink hover:underline">
+            Found a broken link? Tell us
+          </a>
+        </div>
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-5">
+          {
+            destinations.map(({ title, text, href, icon: Icon, tone, external }) => (
+              <li>
+                <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} class={card}>
+                  <span class="flex items-center justify-between">
+                    <span class={`flex size-[42px] items-center justify-center rounded-xl ${tone}`}>
+                      <Icon class="size-5" aria-hidden="true" />
+                    </span>
+                    <ArrowUpRight class="size-[18px] text-dl-muted transition-colors group-hover:text-dl-ink" aria-hidden="true" />
+                  </span>
+                  <span class="flex flex-col gap-1">
+                    <span class="font-display text-base font-bold text-dl-ink">{title}</span>
+                    <span class="text-[13px] text-dl-ink-2">{text}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <ContactSheetMount />
+</BaseLayout>

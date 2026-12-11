@@ -1,0 +1,147 @@
+---
+import { ArrowRight, Building2, House } from "@lucide/astro";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { contactAttr } from "@/lib/contactSheet";
+
+type EnquiryFormType = "enquiry_form" | "home_collection";
+
+const options = [
+  {
+    key: "lab",
+    icon: Building2,
+    title: "Lab visit",
+    subtitle: "Visit any centre: Sakchi, Jugsalai or Adityapur",
+    steps: [
+      { title: "Visit the lab", text: "Walk in or arrive at your appointment time." },
+      { title: "Tested by experts", text: "Our trained technicians collect and process your sample." },
+      { title: "Reports on WhatsApp", text: "Reports are sent to your WhatsApp automatically." },
+    ],
+    cta: "Get an appointment",
+    form: "enquiry_form" as EnquiryFormType,
+    dark: false,
+  },
+  {
+    key: "home",
+    icon: House,
+    title: "Home collection",
+    subtitle: "Available across Jamshedpur",
+    steps: [
+      { title: "Book home collection", text: "Submit the form or call us with your address." },
+      { title: "Sample collected at home", text: "Our phlebotomist visits you at your chosen slot." },
+      { title: "Tested at our lab", text: "Samples processed using modern equipment." },
+      { title: "Reports on WhatsApp", text: "Sent to your WhatsApp automatically once ready." },
+    ],
+    cta: "Book home collection",
+    form: "home_collection" as EnquiryFormType,
+    dark: true,
+  },
+];
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  labSubtitle?: string;
+  homeSubtitle?: string;
+  /* A link (e.g. directions) in place of the lab card's appointment form. */
+  labCta?: { label: string; href: string };
+}
+
+/* DL.pen "How It Works": lab visit and home collection side by side. The
+   area pages word it for the area and point the lab card at directions.
+   The buttons open the page's contact sheet (see lib/contactSheet) on the
+   matching topic. */
+const {
+  title = "Two easy ways to get tested",
+  subtitle = "Walk in to any of our centres, or book a home collection and we'll come to you.",
+  labSubtitle,
+  homeSubtitle,
+  labCta,
+} = Astro.props;
+---
+<section aria-labelledby="how-heading" class="bg-white py-10 md:py-24">
+  <div class={`${shell} flex flex-col gap-6 md:gap-10`}>
+    <div class="flex flex-col gap-1.5 md:flex-row md:items-end md:justify-between md:gap-16">
+      <div class="flex flex-col gap-1.5 md:gap-3">
+        <p class="hidden items-center gap-2.5 text-xs font-bold tracking-[0.13em] text-dl-red md:flex">
+          <span class="h-0.5 w-5 bg-dl-red" aria-hidden="true"></span>
+          HOW IT WORKS
+        </p>
+        <h2
+          id="how-heading"
+          class="font-display text-[22px] font-extrabold tracking-[-0.03em] text-dl-ink md:text-[38px] md:leading-[1.1]"
+        >
+          {title}
+        </h2>
+      </div>
+      <p class="text-[13.5px] leading-normal text-dl-ink-2 md:max-w-[440px] md:text-[15px] md:leading-relaxed">
+        {subtitle}
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 md:gap-5">
+      {
+        options.map(({ key, icon: Icon, title, subtitle: defaultSubtitle, steps, cta, form: formType, dark }) => {
+          const subtitle = (key === "lab" ? labSubtitle : homeSubtitle) ?? defaultSubtitle;
+          const link = key === "lab" ? labCta : undefined;
+          return (
+            <div
+              class={`flex flex-col gap-6 rounded-3xl p-6 md:gap-7 md:p-8 ${
+                dark ? "bg-dl-ink text-white" : "border border-dl-line bg-white text-dl-ink"
+              }`}
+            >
+              <div class="flex items-center gap-4">
+                <span
+                  class={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${
+                    dark ? "bg-dl-red text-white" : "bg-dl-red-soft text-dl-red"
+                  }`}
+                >
+                  <Icon class="size-[22px]" aria-hidden="true" />
+                </span>
+                <span class="flex flex-col gap-0.5">
+                  <h3 class="font-display text-xl font-extrabold tracking-[-0.02em] md:text-2xl">{title}</h3>
+                  <span class={`text-[13.5px] ${dark ? "text-white/70" : "text-dl-ink-2"}`}>{subtitle}</span>
+                </span>
+              </div>
+
+              <ol class="flex flex-col gap-5">
+                {steps.map((s, i) => (
+                  <li class="flex gap-3.5">
+                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-dl-red text-[13px] font-bold text-white">
+                      {i + 1}
+                    </span>
+                    <span class="flex flex-col gap-1">
+                      <span class="font-display text-base font-bold">{s.title}</span>
+                      <span class={`text-sm leading-normal ${dark ? "text-white/70" : "text-dl-ink-2"}`}>{s.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              {link ? (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={buttonClass("primary", "lg", "mt-auto w-full md:w-fit")}
+                >
+                  {link.label}
+                  <ArrowRight class="size-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  {...contactAttr({ topic: formType === "home_collection" ? "Home collection" : "Book a test" })}
+                  class={buttonClass("primary", "lg", "mt-auto w-full md:w-fit")}
+                >
+                  {cta}
+                  <ArrowRight class="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

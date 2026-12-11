@@ -1,0 +1,30 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import LocalBusinessJsonLd from "@/components/seo/LocalBusinessJsonLd.astro";
+import HomeCollectionJsonLd from "@/components/seo/HomeCollectionJsonLd.astro";
+import Navbar from "@/components/layout/Navbar.astro";
+import FloatingCTA from "@/components/layout/FloatingCTA.astro";
+import Footer from "@/components/layout/Footer.astro";
+import ContactSheetMount from "@/components/layout/ContactSheetMount.astro";
+import type { PageMeta } from "@/lib/schema";
+
+/* Every marketing page shares this chrome. Paid landing pages use
+   AdsLayout instead: each nav link there is a click away from an offer we
+   paid for. */
+interface Props {
+  meta?: PageMeta;
+}
+const { meta } = Astro.props;
+---
+<BaseLayout meta={meta}>
+  <slot name="head" slot="head" />
+  <LocalBusinessJsonLd />
+  <HomeCollectionJsonLd />
+  <Navbar />
+  <main>
+    <slot />
+    <FloatingCTA />
+  </main>
+  <Footer />
+  <ContactSheetMount />
+</BaseLayout>

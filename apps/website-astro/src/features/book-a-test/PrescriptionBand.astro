@@ -1,0 +1,36 @@
+---
+import { FileText, MessageCircle, Phone } from "@lucide/astro";
+import { buttonClass } from "@/components/ui/button";
+import { shell } from "@/components/ui/shell";
+import { PHONE_HREF, WHATSAPP_HREF } from "@/lib/contact";
+
+/* DL.pen "Prescription CTA": a red band asking for a photo of the
+   prescription on WhatsApp. */
+---
+<section aria-labelledby="prescription-heading" class="bg-white pb-10 md:pb-[72px]">
+  <div class={shell}>
+    <div class="flex flex-col gap-5 rounded-3xl bg-dl-red p-6 text-white md:flex-row md:items-center md:gap-8 md:px-10 md:py-8">
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-white/15 md:size-16">
+        <FileText class="size-7 md:size-[30px]" aria-hidden="true" />
+      </span>
+      <div class="flex flex-1 flex-col gap-1.5">
+        <h2 id="prescription-heading" class="font-display text-xl font-extrabold tracking-[-0.02em] md:text-2xl">
+          Have a doctor&apos;s prescription? Just send us a photo.
+        </h2>
+        <p class="text-sm leading-normal text-white/85 md:text-[15px]">
+          WhatsApp it to us and we&apos;ll tell you the exact tests, total price and the earliest home collection slot.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5 sm:flex-row md:shrink-0">
+        <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" class={buttonClass("whiteInk", "lg")}>
+          <MessageCircle class="size-[17px] text-dl-whatsapp" aria-hidden="true" />
+          WhatsApp prescription
+        </a>
+        <a href={PHONE_HREF} class={buttonClass("neutralDark", "lg")}>
+          <Phone class="size-4" aria-hidden="true" />
+          Call us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

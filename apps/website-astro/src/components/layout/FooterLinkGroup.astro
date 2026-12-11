@@ -1,0 +1,47 @@
+---
+import { ChevronDown } from "@lucide/astro";
+
+/* A footer column on desktop; a collapsible row on phones. The links are
+   in the HTML either way, so crawlers see them on every page. */
+interface Props {
+  title: string;
+  links: { name: string; href: string }[];
+}
+const { title, links } = Astro.props;
+---
+<div class="flex flex-col border-b border-white/25 md:border-0" data-footer-group>
+  <button
+    type="button"
+    aria-expanded="false"
+    class="flex items-center justify-between py-3.5 text-[15px] font-semibold text-white md:pointer-events-none md:py-0 md:pb-3 md:text-[13px] md:font-bold md:tracking-[0.1em] md:text-white"
+  >
+    {title}
+    <ChevronDown class="size-[18px] text-white/[0.88] transition-transform md:hidden" aria-hidden="true" />
+  </button>
+  <ul class="hidden flex-col gap-3 pb-4 md:flex md:pb-0">
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.href} class="text-[14.5px] text-white/[0.88] hover:text-white hover:underline">
+            {link.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-footer-group]").forEach((group) => {
+    const button = group.querySelector("button")!;
+    const list = group.querySelector("ul")!;
+    const chevron = button.querySelector("svg");
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      list.classList.toggle("hidden", !open);
+      list.classList.toggle("flex", open);
+      chevron?.classList.toggle("rotate-180", open);
+    });
+  });
+</script>
