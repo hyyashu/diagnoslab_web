@@ -2,19 +2,30 @@
 import { ChevronLeft, ChevronRight, ImageIcon } from "@lucide/astro";
 import { shell } from "@/components/ui/shell";
 
-export type LpPhoto = {
-  /* Path under /public, e.g. /images/ultrasound/room.avif. Leave out to
-     show a grey placeholder until the photo is ready. */
-  src?: string;
-  alt: string;
-};
+/* A photo needs its file's own pixel size (width, height) with its src,
+   so the browser knows its shape before it downloads. Leave out src to
+   show a grey placeholder until the photo is ready. */
+export type LpPhoto = { alt: string } & (
+  | {
+      /* Path under /public, e.g. /images/ultrasound/room.webp. */
+      src: string;
+      width: number;
+      height: number;
+    }
+  | { src?: undefined; width?: undefined; height?: undefined }
+);
 
 interface Props {
   title: string;
   photos: LpPhoto[];
 }
 
-/* What next/image `fill` put on the <img>: it covers its positioned parent. */
+/* What next/image `fill` put on the <img>: it covers its positioned parent.
+   Each slide's box has a fixed 3:4 shape (aspect-[3/4]), so its space is
+   reserved before any photo arrives and nothing below it moves; the
+   width/height on the <img> give the photo's own size as well. All photos
+   load lazily: the slider sits below the form, so none of them is needed
+   for the first screen. */
 const fill = "position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent";
 
 /* Photo slider: swipe on phones (the next photo peeks in so people know
@@ -57,7 +68,9 @@ const arrow =
                 <img
                   src={p.src}
                   alt={p.alt}
-                  loading={i < 2 ? "eager" : "lazy"}
+                  width={p.width}
+                  height={p.height}
+                  loading="lazy"
                   decoding="async"
                   class="object-cover"
                   style={fill}

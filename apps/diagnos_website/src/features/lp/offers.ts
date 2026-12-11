@@ -333,10 +333,10 @@ const campaigns: LpOffer[] = [
     gallery: {
       title: "Inside our Sakchi centre",
       photos: [
-        { src: "/images/ultrasound/usg-room.webp", alt: "Ultrasound scan room at Diagnos Lab, Sakchi" },
-        { src: "/images/ultrasound/usg-machine.webp", alt: "GE ultrasound machine in the scan room" },
-        { src: "/images/ultrasound/waiting-area.webp", alt: "Reception and waiting area" },
-        { src: "/images/ultrasound/entrance.webp", alt: "Diagnos Lab entrance, Sakchi" },
+        { src: "/images/ultrasound/usg-room.webp", width: 900, height: 1200, alt: "Ultrasound scan room at Diagnos Lab, Sakchi" },
+        { src: "/images/ultrasound/usg-machine.webp", width: 900, height: 1200, alt: "GE ultrasound machine in the scan room" },
+        { src: "/images/ultrasound/waiting-area.webp", width: 900, height: 900, alt: "Reception and waiting area" },
+        { src: "/images/ultrasound/entrance.webp", width: 900, height: 1200, alt: "Diagnos Lab entrance, Sakchi" },
       ],
     },
     topic: "Ultrasound",
