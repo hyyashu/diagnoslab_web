@@ -13,6 +13,9 @@ import JsonLd from "@/components/seo/JsonLd.astro";
 import { BUSINESS_TYPE, PHONE_DISPLAY } from "@/lib/contact";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import FAQAccordion from "@/components/sections/Faq.astro";
+import { featuredTestSlugs } from "@/components/home/content";
+import { getTestBySlug } from "@/lib/catalog";
+import { labTestsSchema } from "@/lib/catalogSchema";
 import { ORG_ID, SITE_URL, ogDefaults, type PageMeta } from "@/lib/schema";
 
 const metadata: PageMeta = {
@@ -41,6 +44,9 @@ const metadata: PageMeta = {
   },
 };
 
+/* The "Most booked tests" cards on the page. */
+const featuredTests = featuredTestSlugs.map((slug) => getTestBySlug(slug)).filter((t) => t !== undefined);
+
 const webPageSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -62,8 +68,9 @@ const webPageSchema = {
 <SiteLayout meta={metadata}>
   {/* The hero's offer photo is the home page's LCP image. Preloaded from
       the home page's own HTML only, so no other page downloads it. */}
-  <link slot="head" rel="preload" as="image" href="/images/hero/hero1-mobile.avif" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" href="/images/hero/pathologist-microscope-diagnos-lab-jamshedpur.avif" fetchpriority="high" />
   <JsonLd data={webPageSchema} />
+  <JsonLd data={labTestsSchema(featuredTests)} />
   <HomeHero />
   <CheckupPackages />
   <HealthConcerns />

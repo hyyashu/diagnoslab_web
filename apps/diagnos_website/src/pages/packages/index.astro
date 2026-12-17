@@ -13,7 +13,10 @@ import { labWhyPoints, labWhySubtitle } from "@/components/sections/labWhyPoints
 import PackageBrowser from "@/islands/PackageBrowser";
 import { featured, leadOrder, toListing } from "@/features/packages/content";
 import { getPackages } from "@/lib/catalog";
+import { packageListSchema } from "@/lib/catalogSchema";
 import { packagesFaq } from "@/lib/faq";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import PageJsonLd from "@/components/seo/PageJsonLd.astro";
 import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
 
 const meta: PageMeta = {
@@ -55,6 +58,8 @@ const feature = (slug: keyof typeof featured): ListingPackage => ({
 });
 ---
 <SiteLayout meta={meta}>
+  <PageJsonLd type="CollectionPage" meta={meta} crumb="Health Packages" path="/packages/" />
+  <JsonLd data={packageListSchema(getPackages())} />
   <ServicePageHero
     breadcrumb={[{ label: "Home", href: "/" }, { label: "Health Packages" }]}
     eyebrow="Health packages in Jamshedpur · Home collection available"

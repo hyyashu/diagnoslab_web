@@ -12,9 +12,9 @@ const pregnancy = scan("pregnancy");
 export const featuredScan: ScanService = {
   id: "pregnancy",
   title: "Pregnancy (Obstetric) USG",
-  image: "/images/radiology/USG.avif",
+  image: "/images/radiology/ultrasound-scan-jamshedpur.avif",
   icon: "baby",
-  reportingTime: "1–2 hours",
+  reportingTime: "30 minutes",
   description: pregnancy.description,
   usedFor: ["Dating scan", "NT scan", "Anomaly scan", "Growth & Doppler"],
   usedForLabel: "SCANS INCLUDED",
@@ -41,14 +41,14 @@ export { pregnancyScans } from "@/lib/catalog";
 
 export const whyPoints: WhyPoint[] = [
   { icon: "monitor", title: "Advanced USG equipment", text: "High-resolution colour Doppler machines for clear, detailed images." },
-  { icon: "users", title: "MD Radiology radiologists", text: "Every scan is done and reported by a radiologist with an MD in Radiology." },
+  { icon: "users", title: "MD in Radiology", text: "Every scan is done and reported by a radiologist with an MD in Radiology." },
   {
     icon: "user-round-check",
     title: "Female radiologist",
-    text: "Pelvic, obstetric and breast scans by a female radiologist on request.",
+    text: "Every ultrasound is done by a female radiologist.",
     highlight: true,
   },
-  { icon: "clock-3", title: "Same-day reports", text: "Reports usually ready in 1–2 hours." },
+  { icon: "clock-3", title: "Same-day reports", text: "Reports ready within 30 minutes." },
   { icon: "shield-check", title: "Painless & radiation-free", text: "Non-invasive and safe for all ages, including during pregnancy." },
 ];
 
@@ -61,15 +61,15 @@ export const prepIcons: Record<number, string> = {
 
 export const expectStats = [
   { value: "15–30 min", label: "Scan duration" },
-  { value: "1–2 hrs", label: "Report ready" },
+  { value: "30 min", label: "Report ready" },
   { value: "Zero", label: "Radiation" },
 ];
 
 export const expectPoints = [
   "Painless, non-invasive and uses no radiation. Safe for all ages including pregnancy.",
   "A gel is applied to the skin and a probe is moved over the area being examined.",
-  "Female patients can request a female radiologist for pelvic, obstetric and breast scans.",
-  "Your report is usually ready within 1–2 hours.",
+  "A female radiologist with an MD in Radiology does every scan.",
+  "Your report is ready within 30 minutes.",
 ];
 
 export const relatedServices = [

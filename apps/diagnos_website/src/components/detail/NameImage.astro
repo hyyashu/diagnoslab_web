@@ -1,0 +1,21 @@
+---
+import { cardImagePath } from "@/lib/schema";
+
+/* The picture with the test's or package's name on it (pages/images/). It
+   loads late, so it never slows the first screen. */
+interface Props {
+  kind: "tests" | "packages";
+  slug: string;
+  alt: string;
+}
+const { kind, slug, alt } = Astro.props;
+---
+<img
+  src={cardImagePath(kind, slug)}
+  alt={alt}
+  width="1200"
+  height="630"
+  loading="lazy"
+  decoding="async"
+  class="h-auto w-full rounded-[20px] border border-dl-line md:rounded-[24px]"
+/>

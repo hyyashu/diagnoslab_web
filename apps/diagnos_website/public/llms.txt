@@ -3,10 +3,14 @@
 > Diagnos Lab is a top-rated diagnostic centre in Sakchi, Jamshedpur (Jharkhand, India) offering blood tests, ultrasound (USG), ECG, X-Ray, PFT, and health packages, with home sample collection across the city and same-day digital reports.
 
 ## Services
+- [All Services](https://diagnoslab.in/services.md): All our services, grouped by type.
 - [Tests](https://diagnoslab.in/tests.md): Full catalogue of pathology and lab tests, with prices and home collection.
 - [Health Packages](https://diagnoslab.in/packages.md): Bundled checkup packages covering blood, liver, kidney, heart, diabetes, and hormonal health.
 - [Radiology](https://diagnoslab.in/radiology.md): Ultrasound, X-Ray, ECG, and Echocardiography services.
-- [Ultrasound in Jamshedpur](https://diagnoslab.in/ultrasound-in-jamshedpur.md): USG scans performed by a female radiologist.
+- [Ultrasound in Jamshedpur](https://diagnoslab.in/ultrasound-in-jamshedpur.md): Ultrasound (USG, sonography) scans by a female MD radiologist, with reports in 30 minutes.
+- [NT Scan](https://diagnoslab.in/ultrasound-in-jamshedpur/nt-scan.md): Pregnancy scan at 11–14 weeks.
+- [Growth Scan](https://diagnoslab.in/ultrasound-in-jamshedpur/growth-scan.md): Baby's size, weight, fluid and placenta.
+- [Doppler Scan](https://diagnoslab.in/ultrasound-in-jamshedpur/doppler-scan.md): Blood flow to the baby and placenta.
 - [ECG](https://diagnoslab.in/ecg.md): Electrocardiogram testing and booking.
 - [X-Ray](https://diagnoslab.in/xray.md): Digital X-Ray testing and booking.
 - [Book a Test](https://diagnoslab.in/book-a-test.md): Book a blood test or package online with home sample collection.
@@ -18,10 +22,21 @@
 - [Contact Us](https://diagnoslab.in/contact-us.md): Phone, WhatsApp, email, and location details.
 - [Policy](https://diagnoslab.in/policy.md): Privacy and service policies.
 
+## Key facts
+- Founded in 2010; NABL and ISO accredited.
+- Rated 4.9 from 2,700+ Google reviews.
+- Ultrasound: a female MD radiologist does every scan. Reports are ready in 30 minutes. Monday to Saturday.
+- Blood test reports: most are ready the same day, within 6 to 12 hours, and are sent on WhatsApp.
+- X-Ray and ECG reports: usually 1–2 hours.
+- Home sample collection has a charge on top of the test price; the team confirms the amount when booking.
+- Walk-ins are welcome; booking ahead saves time.
+- Sex determination of the foetus is not done; it is illegal under the PC-PNDT Act, 1994.
+
 ## Details
 - Address: 1st Floor, Building No. 142, Rishab Shanti Apartment, Dhalbhum Road, Ambagan, Sakchi, Jamshedpur, Jharkhand 831001, India
 - Phone: +91 84048 02214 | WhatsApp: +91 90310 52505 | Email: info@diagnoslab.in
 - Lab hours: Monday–Sunday, 7:30 AM – 7:30 PM (ultrasound Monday–Saturday)
 - Home sample collection: every day, from 6 AM
 - Full list of pages: https://diagnoslab.in/sitemap.xml
+- Everything in one file (all tests and packages with prices, scans, areas, FAQs): https://diagnoslab.in/llms-full.txt
 - Every page is also available as plain markdown: take the page address, drop the last slash and add .md (https://diagnoslab.in/tests/complete-blood-count/ → https://diagnoslab.in/tests/complete-blood-count.md; the home page is https://diagnoslab.in/index.md).

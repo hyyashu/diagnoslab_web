@@ -52,6 +52,21 @@ ErrorDocument 404 /404.html
   RewriteRule ^corporate-tieups/?$ /corporate/ [R=301,L]
   RewriteRule ^center-locator/?$ /contact-us/ [R=301,L]
 
+  # Photos renamed on 2026-12-17; Google still has the old addresses.
+  RewriteRule ^images/hero/hero1\-mobile\.avif$ /images/hero/pathologist-microscope-diagnos-lab-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/about/about1\.avif$ /images/about/diagnos-lab-team-sakchi.avif [R=301,L]
+  RewriteRule ^images/about/about3\.avif$ /images/about/blood-sample-collection-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/radiology/USG\.avif$ /images/radiology/ultrasound-scan-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/radiology/ECG\.avif$ /images/radiology/ecg-test-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/radiology/XRAY\.avif$ /images/radiology/digital-x-ray-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/radiology/PFT\.avif$ /images/radiology/pft-lung-function-test-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/corporate\.avif$ /images/corporate-health-testing-jamshedpur.avif [R=301,L]
+  RewriteRule ^images/map\.avif$ /images/diagnos-lab-sakchi-route-map.avif [R=301,L]
+  RewriteRule ^images/ultrasound/usg\-room\.webp$ /images/ultrasound/ultrasound-scan-room-sakchi.webp [R=301,L]
+  RewriteRule ^images/ultrasound/usg\-machine\.webp$ /images/ultrasound/ge-ultrasound-machine-sakchi.webp [R=301,L]
+  RewriteRule ^images/ultrasound/waiting\-area\.webp$ /images/ultrasound/diagnos-lab-waiting-area-sakchi.webp [R=301,L]
+  RewriteRule ^images/ultrasound/entrance\.webp$ /images/ultrasound/diagnos-lab-entrance-sakchi.webp [R=301,L]
+
   # Short link for review requests (QR codes, WhatsApp, print): opens the
   # Google review box for Diagnos Lab, Sakchi. 302, so browsers don't
   # remember it and the target can change later.

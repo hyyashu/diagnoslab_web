@@ -57,7 +57,7 @@ export const healthConcerns: { label: string; icon: string; href: string }[] = [
 ];
 
 export const radiologyItems: { title: string; subtitle: string; icon: string; href: string }[] = [
-  { title: "Ultrasound", subtitle: "Female radiologist available", icon: "scan-line", href: "/ultrasound-in-jamshedpur/" },
+  { title: "Ultrasound", subtitle: "By a female radiologist", icon: "scan-line", href: "/ultrasound-in-jamshedpur/" },
   { title: "Digital X-Ray", subtitle: "Low radiation, fast reporting", icon: "bone", href: "/xray/" },
   { title: "ECG", subtitle: "Results in minutes", icon: "heart-pulse", href: "/ecg/" },
   { title: "2D ECHO", subtitle: "By experienced cardiologist", icon: "activity", href: "/radiology/" },

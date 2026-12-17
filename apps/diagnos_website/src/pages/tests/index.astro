@@ -10,8 +10,11 @@ import Faq from "@/components/sections/Faq.astro";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import { labWhyPoints, labWhySubtitle } from "@/components/sections/labWhyPoints";
 import TestBrowser, { type BrowserTest } from "@/islands/TestBrowser";
-import { getTests } from "@/lib/catalog";
+import { getPopularTests, getTests } from "@/lib/catalog";
+import { labTestsSchema } from "@/lib/catalogSchema";
 import { labTestsFaq } from "@/lib/faq";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import PageJsonLd from "@/components/seo/PageJsonLd.astro";
 import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
 
 const meta: PageMeta = {
@@ -53,6 +56,8 @@ const tests: BrowserTest[] = getTests().map((t) => ({
 }));
 ---
 <SiteLayout meta={meta}>
+  <PageJsonLd type="CollectionPage" meta={meta} crumb="Lab Tests" path="/tests/" />
+  <JsonLd data={labTestsSchema(getPopularTests(20))} />
   <ServicePageHero
     breadcrumb={[{ label: "Home", href: "/" }, { label: "Lab Tests" }]}
     eyebrow="Blood tests in Jamshedpur · Home collection available"

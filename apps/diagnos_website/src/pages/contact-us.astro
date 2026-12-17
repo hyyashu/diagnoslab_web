@@ -3,6 +3,7 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import ContactHero from "@/features/contact-us/ContactHero.astro";
 import VisitCentre from "@/features/contact-us/VisitCentre.astro";
 import OneInbox from "@/features/contact-us/OneInbox.astro";
+import PageJsonLd from "@/components/seo/PageJsonLd.astro";
 import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
 import { PHONE_DISPLAY } from "@/lib/contact";
 
@@ -30,6 +31,7 @@ const metadata: PageMeta = {
 };
 ---
 <SiteLayout meta={metadata}>
+  <PageJsonLd type="ContactPage" meta={metadata} crumb="Contact us" path="/contact-us/" />
   <ContactHero />
   <VisitCentre />
   <OneInbox />

@@ -10,7 +10,7 @@ import { SITE_URL, type PageMeta } from "@/lib/schema";
      the same suffix;
    - alternates replace the defaults entirely (so the llms.txt link only
      shows on pages that don't set a canonical);
-   - Twitter repeats the Open Graph title and description. */
+   - Twitter repeats the Open Graph title, description and image. */
 interface Props {
   meta?: PageMeta;
 }
@@ -74,4 +74,4 @@ const robots = meta.robots
 <meta name="twitter:card" content={rootMeta.twitter.card} />
 <meta name="twitter:title" content={ogTitle} />
 <meta name="twitter:description" content={ogDescription} />
-<meta name="twitter:image" content={abs(rootMeta.twitter.image)} />
+<meta name="twitter:image" content={abs(og.images?.[0]?.url ?? rootMeta.twitter.image)} />

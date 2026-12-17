@@ -1,0 +1,31 @@
+---
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { ORG_REF, SITE_URL, breadcrumbNode, type PageMeta } from "@/lib/schema";
+
+/* The page itself and its breadcrumb, from the page's own SEO tags. */
+interface Props {
+  type?: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+  meta: PageMeta;
+  /* The page's name in the breadcrumb, after Home. */
+  crumb: string;
+  path: string;
+}
+const { type = "WebPage", meta, crumb, path } = Astro.props;
+const url = SITE_URL + path;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": type,
+  "@id": `${url}#webpage`,
+  url,
+  name: meta.title,
+  description: meta.description,
+  inLanguage: "en-IN",
+  about: ORG_REF,
+  publisher: ORG_REF,
+  breadcrumb: breadcrumbNode([
+    ["Home", ""],
+    [crumb, path],
+  ]),
+};
+---
+<JsonLd data={schema} />

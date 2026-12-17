@@ -6,13 +6,13 @@ export const scanServices: ScanService[] = [
   {
     id: "ultrasound",
     title: "Ultrasound (USG)",
-    image: "/images/radiology/USG.avif",
+    image: "/images/radiology/ultrasound-scan-jamshedpur.avif",
     icon: "scan-line",
-    reportingTime: "1–2 hours",
+    reportingTime: "30 minutes",
     description:
-      "Safe imaging using sound waves to examine internal organs. Performed by experienced doctors, with a female radiologist available for female patients.",
+      "Safe imaging using sound waves to examine internal organs. Every scan is done by a female radiologist with an MD in Radiology.",
     mobileDescription:
-      "Safe imaging using sound waves to examine internal organs. A female radiologist is available for female patients.",
+      "Safe imaging using sound waves to examine internal organs. Every scan is done by a female radiologist.",
     usedFor: ["Abdomen scans", "Pelvic scans", "Pregnancy scans", "Kidney & liver evaluation"],
     href: "/ultrasound-in-jamshedpur/",
     femaleRadiologist: true,
@@ -20,7 +20,7 @@ export const scanServices: ScanService[] = [
   {
     id: "ecg",
     title: "ECG",
-    image: "/images/radiology/ECG.avif",
+    image: "/images/radiology/ecg-test-jamshedpur.avif",
     icon: "heart-pulse",
     reportingTime: "1–2 hours",
     description: "Quick test to check heart rhythm and electrical activity.",
@@ -32,7 +32,7 @@ export const scanServices: ScanService[] = [
   {
     id: "xray",
     title: "X-Ray",
-    image: "/images/radiology/XRAY.avif",
+    image: "/images/radiology/digital-x-ray-jamshedpur.avif",
     icon: "bone",
     reportingTime: "1–2 hours",
     description: "Fast, low-radiation imaging for bones, chest, spine, joints and more.",
@@ -44,7 +44,7 @@ export const scanServices: ScanService[] = [
   {
     id: "echo",
     title: "2D ECHO",
-    image: "/images/radiology/USG.avif",
+    image: "/images/radiology/ultrasound-scan-jamshedpur.avif",
     icon: "activity",
     reportingTime: "1–2 hours",
     description: "Ultrasound of the heart to check valves and cardiac function.",
@@ -55,7 +55,7 @@ export const scanServices: ScanService[] = [
   {
     id: "pft",
     title: "PFT",
-    image: "/images/radiology/PFT.avif",
+    image: "/images/radiology/pft-lung-function-test-jamshedpur.avif",
     icon: "wind",
     reportingTime: "1–2 hours",
     description: "A breathing test to evaluate lung capacity and airflow.",
@@ -81,15 +81,15 @@ export const whyPoints = [
   {
     icon: "user-round-check",
     title: "Female radiologist",
-    text: "Dedicated female radiologist available for female patients.",
-    mobileText: "Available for female patients.",
+    text: "Every ultrasound is done by a female radiologist.",
+    mobileText: "Does every ultrasound scan.",
     highlight: true,
   },
   {
     icon: "clock-3",
-    title: "Reports in 1–2 hours",
-    text: "Fast turnaround so you and your doctor can act quickly.",
-    mobileText: "So you and your doctor can act quickly.",
+    title: "Fast reports",
+    text: "Ultrasound reports in 30 minutes, other scans in 1–2 hours.",
+    mobileText: "Ultrasound in 30 minutes, others in 1–2 hours.",
   },
   {
     icon: "file-check",

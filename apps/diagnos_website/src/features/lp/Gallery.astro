@@ -7,7 +7,7 @@ import { shell } from "@/components/ui/shell";
    show a grey placeholder until the photo is ready. */
 export type LpPhoto = { alt: string } & (
   | {
-      /* Path under /public, e.g. /images/ultrasound/room.webp. */
+      /* Path under /public, e.g. /images/ultrasound/ultrasound-scan-room-sakchi.webp. */
       src: string;
       width: number;
       height: number;
@@ -17,6 +17,9 @@ export type LpPhoto = { alt: string } & (
 
 interface Props {
   title: string;
+  /* Show `title` as a heading; otherwise it only names the slider for
+     screen readers. */
+  heading?: boolean;
   photos: LpPhoto[];
 }
 
@@ -34,13 +37,17 @@ const fill = "position:absolute;height:100%;width:100%;left:0;top:0;right:0;bott
    script below counts the stops, as Embla's trimmed snaps did: the arrows
    and dots stay hidden while every photo fits on screen. The list is the
    scroller, so its right padding shows after the last photo. */
-const { title, photos } = Astro.props;
+const { title, heading = false, photos } = Astro.props;
 const arrow =
   "flex size-[38px] items-center justify-center rounded-full border border-dl-line bg-white text-dl-ink hover:border-dl-ink disabled:opacity-40";
 ---
-{/* No visible heading; `title` names the slider for screen readers. */}
 <section aria-label={title} aria-roledescription="carousel" class="bg-white py-10 md:py-16" data-gallery>
   <div class={`${shell} flex flex-col gap-5 md:gap-6`}>
+    {
+      heading && (
+        <h2 class="font-display text-[22px] font-extrabold tracking-[-0.02em] text-dl-ink md:text-[32px]">{title}</h2>
+      )
+    }
     <div class="hidden justify-end md:flex" data-gallery-arrows hidden>
       <div class="flex gap-2">
         <button type="button" data-gallery-prev disabled aria-label="Previous photo" class={arrow}>

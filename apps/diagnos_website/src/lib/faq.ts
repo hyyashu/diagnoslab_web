@@ -28,10 +28,10 @@ export const generalFaq: FaqItem[] = [
   { question: "What services do you provide in Jamshedpur?", answer: "Diagnos Lab in Jamshedpur offers blood tests, ultrasound (USG), ECG, digital X-Ray, PFT, and affordable health packages with home sample collection." },
   { question: "Where is Diagnos Lab located in Jamshedpur?", answer: `Diagnos Lab is located in Sakchi, Jamshedpur, Jharkhand. We also serve ${listOf(areaNames.filter((name) => name !== "Sakchi"))}.` },
   { question: "How much does a blood test cost at Diagnos Lab?", answer: `Blood tests at Diagnos Lab start from ₹60 for blood sugar. A CBC is ₹320 and a TSH (thyroid) test is ₹250. Health packages start from ₹550, and the ND Plus full body checkup with 75 parameters is ₹2,500. Call ${PHONE_DISPLAY} for the price of any other test.` },
-  { question: "Is there a female radiologist for ultrasound at Diagnos Lab?", answer: "Yes, Diagnos Lab has an experienced female radiologist available for all ultrasound (USG) examinations including pregnancy scans, anomaly scans, pelvis, and abdomen ultrasounds." },
+  { question: "Is there a female radiologist for ultrasound at Diagnos Lab?", answer: "Yes. A female radiologist (MD Radiology) does all our ultrasound (USG) scans, including pregnancy, anomaly, pelvis and abdomen scans." },
   { question: "How do I book a home sample collection in Jamshedpur?", answer: `You can book home collection by calling ${PHONE_DISPLAY}, messaging on WhatsApp at ${WHATSAPP_DISPLAY}, or filling the enquiry form on our website. A trained phlebotomist will visit your home at the scheduled time.` },
   { question: "What areas in Jamshedpur does Diagnos Lab cover for home collection?", answer: `We cover ${listOf(areaNames)}.` },
-  { question: "What is the turnaround time for ultrasound reports at Diagnos Lab?", answer: "Ultrasound reports at Diagnos Lab are available within 1–2 hours of the scan." },
+  { question: "What is the turnaround time for ultrasound reports at Diagnos Lab?", answer: "Ultrasound reports at Diagnos Lab are available within 30 minutes of the scan." },
   { question: "Is Diagnos Lab open on Sundays?", answer: "Yes, Diagnos Lab is open 7 days a week including Sundays and public holidays, from 7:30 AM to 7:30 PM. Ultrasound scans are done Monday to Saturday." },
   { question: "Does Diagnos Lab provide ECG services?", answer: "Yes, Diagnos Lab provides 12-lead ECG (electrocardiogram) tests for heart rhythm and electrical activity analysis. Reports are available within 1–2 hours." },
   { question: "What health packages does Diagnos Lab offer?", answer: "Diagnos Lab offers several health packages including ND Plus (comprehensive full body checkup), Bio-T Plus (thyroid and metabolic panel), and disease-specific panels for diabetes, anaemia, arthritis, and antenatal care." },
@@ -45,7 +45,7 @@ export const radiologyFaq: FaqItem[] = [
     question: "Is there a female radiologist for ultrasound at Diagnos Lab?",
     mobileQuestion: "Is there a female radiologist for ultrasound?",
     answer:
-      "Yes. A dedicated female radiologist (MD Radiology) is available for female patients. Mention it when you book and we'll schedule your slot accordingly.",
+      "Yes. A female radiologist (MD Radiology) does all our ultrasound scans.",
   },
   {
     question: "What is the turnaround time for ultrasound reports?",
@@ -77,7 +77,7 @@ export const ultrasoundFaq: FaqItem[] = [
     question: "Is there a female radiologist for ultrasound at Diagnos Lab?",
     mobileQuestion: "Is there a female radiologist for ultrasound?",
     answer:
-      "Yes. A dedicated female radiologist (MD Radiology) is available for female patients. Mention it when you book and we'll schedule your slot accordingly.",
+      "Yes. A female radiologist (MD Radiology) does all our ultrasound scans.",
   },
   {
     question: "What is the turnaround time for ultrasound reports?",

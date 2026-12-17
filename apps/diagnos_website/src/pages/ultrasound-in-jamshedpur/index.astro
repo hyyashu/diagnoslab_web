@@ -5,6 +5,8 @@ import WhyPoints from "@/components/sections/WhyPoints.astro";
 import FindUsPanel from "@/components/sections/FindUsPanel.astro";
 import PatientReviews from "@/components/sections/PatientReviews.astro";
 import Faq from "@/components/sections/Faq.astro";
+import Gallery from "@/features/lp/Gallery.astro";
+import { ultrasoundPhotos } from "@/features/ultrasound/photos";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import ScansOffered from "@/features/ultrasound/ScansOffered.astro";
@@ -18,7 +20,7 @@ import { ORG_REF, breadcrumbSchema, pageUrl, ogDefaults, type PageMeta } from "@
 const metadata: PageMeta = {
   title: "Ultrasound (USG) in Sakchi, Jamshedpur",
   description:
-    "Ultrasound by MD radiologists, including a female radiologist, at Diagnos Lab, Sakchi, Jamshedpur. NT, growth, Doppler, abdomen and pelvis scans, Mon–Sat.",
+    "Ultrasound by a female MD radiologist at Diagnos Lab, Sakchi, Jamshedpur. NT, growth, Doppler, abdomen and pelvis scans, Mon–Sat.",
   keywords: [
     "Ultrasound in Jamshedpur",
     "USG in Jamshedpur",
@@ -39,7 +41,7 @@ const metadata: PageMeta = {
     ...ogDefaults,
     title: "Book Ultrasound (USG) in Jamshedpur",
     description:
-      "Book ultrasound (USG) at Diagnos Lab in Jamshedpur. Safe, radiation-free imaging for abdomen, pelvis, pregnancy, thyroid, and more. Reports in 1–2 hours.",
+      "Book ultrasound (USG) at Diagnos Lab in Jamshedpur. Safe, radiation-free imaging for abdomen, pelvis, pregnancy, thyroid, and more. Reports in 30 minutes.",
     url: pageUrl("/ultrasound-in-jamshedpur/"),
   },
 };
@@ -66,7 +68,7 @@ const ultrasoundSchema = {
       name: "Ultrasound (USG) in Jamshedpur",
       inLanguage: "en-IN",
       description:
-        "Ultrasound by MD Radiology radiologists, including a female radiologist, at Diagnos Lab, Sakchi, Jamshedpur. Pregnancy (NT, growth, Doppler), abdomen, pelvis, KUB, thyroid and breast scans, Monday to Saturday.",
+        "Ultrasound by a female radiologist with an MD in Radiology at Diagnos Lab, Sakchi, Jamshedpur. Pregnancy (NT, growth, Doppler), abdomen, pelvis, KUB, thyroid and breast scans, Monday to Saturday.",
       about: { "@id": `${PAGE_URL}#ultrasound` },
       publisher: ORG_REF,
     },
@@ -76,7 +78,7 @@ const ultrasoundSchema = {
       name: "Ultrasound (USG)",
       alternateName: ["Sonography", "USG"],
       imagingTechnique: "https://schema.org/Ultrasound",
-      description: "Painless, radiation-free imaging using high-frequency sound waves. Reports in 1–2 hours.",
+      description: "Painless, radiation-free imaging using high-frequency sound waves. Reports in 30 minutes.",
     },
     ...scans,
     {
@@ -103,7 +105,7 @@ const ultrasoundBreadcrumb = breadcrumbSchema([
     ]}
     eyebrow={`Ultrasound in Jamshedpur · ${ULTRASOUND_HOURS_DISPLAY}`}
     title="Ultrasound (USG) in Sakchi, Jamshedpur"
-    subtitle="Abdomen, pelvis, pregnancy, thyroid, kidney and breast scans on modern digital machines, with a female radiologist available for female patients."
+    subtitle="Abdomen, pelvis, pregnancy, thyroid, kidney and breast scans on modern digital machines, all done by a female radiologist with an MD in Radiology."
     chips={["Abdomen", "Pelvis", "Pregnancy", "Thyroid", "KUB", "Breast"]}
     cta={{ label: "Book ultrasound", href: "#ultrasound-section" }}
     form={{
@@ -113,9 +115,10 @@ const ultrasoundBreadcrumb = breadcrumbSchema([
   />
   <ScansOffered />
   <PregnancyScans />
+  <Gallery title="Inside our Sakchi centre" heading photos={ultrasoundPhotos} />
   <WhyPoints
     title="Why patients choose Diagnos Lab for ultrasound"
-    subtitle="Trusted ultrasound imaging in Jamshedpur with clear reports, experienced radiologists and same-day turnaround."
+    subtitle="Trusted ultrasound imaging in Jamshedpur with an experienced radiologist and clear reports in 30 minutes."
     points={whyPoints}
   />
   <PrepareSection />

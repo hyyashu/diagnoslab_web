@@ -47,10 +47,9 @@ const { meta } = Astro.props;
         <span class="font-semibold text-white">Diagnos Lab</span> · {ADDRESS_DISPLAY}
       </p>
       <p>
-        {HOURS_DISPLAY} · 
-        <a href="/policy/" class="underline underline-offset-2 hover:text-white">
-          Privacy policy
-        </a>
+        {HOURS_DISPLAY}
+        {/* Small on purpose, but kept: these pages collect phone numbers. */}
+        <a href="/policy/" class="ml-2 text-[11px] text-white/45 hover:text-white">Privacy</a>
       </p>
     </div>
   </footer>

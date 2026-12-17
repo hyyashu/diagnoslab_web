@@ -4,7 +4,7 @@ import { shell } from "@/components/ui/shell";
 
 /* Logos from the old partner carousel. The first five sector lines are from
    DL.pen; the rest describe what each organisation does. */
-const partners: { name: string; sector: string; mobileSector?: string; logo: string }[] = [
+const partners: { name: string; sector: string; mobileSector?: string; logo: string; alt?: string }[] = [
   { name: "Provident Fund", sector: "EPFO · Government", mobileSector: "EPFO", logo: "provident.avif" },
   { name: "Union Bank of India", sector: "Banking", logo: "union.avif" },
   { name: "National Metallurgical Laboratory", sector: "CSIR · Research", logo: "nml.avif" },
@@ -19,7 +19,7 @@ const partners: { name: string; sector: string; mobileSector?: string; logo: str
   { name: "Life Cell International", sector: "Stem cell banking", logo: "LifeCell.avif" },
   { name: "Maggnessa Health Care", sector: "Healthcare", logo: "meggnessa.avif" },
   { name: "Medipiper Technologies", sector: "Health technology", logo: "MedPiper.avif" },
-  { name: "Tata Steel Zoo", sector: "Zoological park", logo: "TataSteel.avif" },
+  { name: "Tata Steel Zoo", sector: "Zoological park", logo: "TataSteel.avif", alt: "Tata Steel logo" },
   { name: "Tata 1mg", sector: "Corporate wellness", logo: "tata.avif" },
 ];
 
@@ -65,13 +65,13 @@ const fill = "position:absolute;height:100%;width:100%;left:0;top:0;right:0;bott
     >
       <ul class="flex w-max gap-3 md:w-auto md:gap-4">
         {
-          partners.map(({ name, sector, mobileSector, logo }) => (
+          partners.map(({ name, sector, mobileSector, logo, alt = `${name} logo` }) => (
             <li class="flex h-[84px] w-[240px] shrink-0 snap-start items-center gap-3.5 rounded-[18px] bg-dl-bg px-4 md:h-24 md:w-[calc((100%-64px)/5)] md:px-[18px]">
               {/* Wider than the design's square slot so wordmark logos stay legible. */}
               <span class="relative h-12 w-16 shrink-0 overflow-hidden rounded-[14px] border border-dl-line bg-white md:h-[52px] md:w-[68px]">
                 <img
                   src={`/images/tie-ups/${logo}`}
-                  alt={`${name} logo`}
+                  alt={alt}
                   loading="lazy"
                   decoding="async"
                   class="object-contain p-1.5"

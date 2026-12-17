@@ -65,17 +65,24 @@ export type PageMeta = {
   robots?: { index?: boolean; follow?: boolean };
 };
 
+/* The picture of a test or package with its name on it, drawn at build
+   time by pages/images/. */
+export const cardImagePath = (kind: "tests" | "packages", slug: string) => `/images/${kind}/${slug}.jpg`;
+
 /* The metadata of a test or package detail page. */
 export function detailMeta({
   path,
   title,
   description,
   keywords,
+  image,
 }: {
   path: string;
   title: string;
   description: string;
   keywords: string[];
+  /* A 1200x630 share image. */
+  image: { url: string; alt: string };
 }): PageMeta {
   const url = pageUrl(path);
   return {
@@ -83,7 +90,7 @@ export function detailMeta({
     description,
     keywords,
     alternates: { canonical: url },
-    openGraph: { ...ogDefaults, title, description, url, type: "website" },
+    openGraph: { ...ogDefaults, title, description, url, type: "website", images: [{ ...image, width: 1200, height: 630 }] },
     robots: { index: true, follow: true },
   };
 }

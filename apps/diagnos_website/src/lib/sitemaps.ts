@@ -1,5 +1,6 @@
 import { getTestSlugs, getPackageSlugs, areas, pregnancyScans } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/schema";
+import { ultrasoundPhotos } from "@/features/ultrasound/photos";
+import { SITE_URL, cardImagePath } from "@/lib/schema";
 
 /* The site's sitemaps, split by section so Search Console reports indexing
    for each one separately. /sitemap.xml is an index pointing at these; each
@@ -11,6 +12,8 @@ type Entry = {
   path: string;
   changeFrequency: ChangeFrequency;
   priority: number;
+  /* Photos on the page, as site paths, so Google Images finds them. */
+  images: string[];
 };
 
 /* trailingSlash is on, so every page lives at /path/; listing /path would
@@ -21,33 +24,44 @@ const page = (
   path: string,
   changeFrequency: ChangeFrequency,
   priority: number,
-): Entry => ({ path, changeFrequency, priority });
+  images: string[] = [],
+): Entry => ({ path, changeFrequency, priority, images });
+
+const SCAN = {
+  usg: "/images/radiology/ultrasound-scan-jamshedpur.avif",
+  ecg: "/images/radiology/ecg-test-jamshedpur.avif",
+  xray: "/images/radiology/digital-x-ray-jamshedpur.avif",
+  pft: "/images/radiology/pft-lung-function-test-jamshedpur.avif",
+};
 
 export const sitemaps = {
   main: (): Entry[] => [
-    page("/", "weekly", 1),
+    page("/", "weekly", 1, ["/images/hero/pathologist-microscope-diagnos-lab-jamshedpur.avif"]),
     page("/book-a-test", "monthly", 0.9),
     page("/services", "monthly", 0.8),
     page("/contact-us", "yearly", 0.7),
-    page("/aboutUs", "yearly", 0.6),
+    page("/aboutUs", "yearly", 0.6, [
+      "/images/about/diagnos-lab-team-sakchi.avif",
+      "/images/about/blood-sample-collection-jamshedpur.avif",
+    ]),
     page("/corporate", "monthly", 0.6),
     page("/policy", "yearly", 0.3),
     ...areas.map((area) => page(`/area/${area.slug}`, "monthly", 0.7)),
   ],
   tests: (): Entry[] => [
     page("/tests", "weekly", 0.9),
-    ...getTestSlugs().map((slug) => page(`/tests/${slug}`, "monthly", 0.7)),
+    ...getTestSlugs().map((slug) => page(`/tests/${slug}`, "monthly", 0.7, [cardImagePath("tests", slug)])),
   ],
   radiology: (): Entry[] => [
-    page("/ultrasound-in-jamshedpur", "monthly", 0.9),
+    page("/ultrasound-in-jamshedpur", "monthly", 0.9, [SCAN.usg, ...ultrasoundPhotos.map((p) => p.src)]),
     ...pregnancyScans.map((s) => page(`/ultrasound-in-jamshedpur/${s.slug}`, "monthly", 0.8)),
-    page("/radiology", "monthly", 0.8),
-    page("/xray", "monthly", 0.8),
-    page("/ecg", "monthly", 0.8),
+    page("/radiology", "monthly", 0.8, Object.values(SCAN)),
+    page("/xray", "monthly", 0.8, [SCAN.xray]),
+    page("/ecg", "monthly", 0.8, [SCAN.ecg]),
   ],
   packages: (): Entry[] => [
     page("/packages", "weekly", 0.8),
-    ...getPackageSlugs().map((slug) => page(`/packages/${slug}`, "monthly", 0.7)),
+    ...getPackageSlugs().map((slug) => page(`/packages/${slug}`, "monthly", 0.7, [cardImagePath("packages", slug)])),
   ],
 } as const;
 
@@ -73,11 +87,13 @@ export function urlsetResponse(name: SitemapName) {
   const urls = sitemaps[name]()
     .map(
       (e) =>
-        `<url>\n<loc>${escapeXml(absolute(e.path))}</loc>\n<lastmod>${lastmod}</lastmod>\n<changefreq>${e.changeFrequency}</changefreq>\n<priority>${e.priority}</priority>\n</url>`,
+        `<url>\n<loc>${escapeXml(absolute(e.path))}</loc>\n<lastmod>${lastmod}</lastmod>\n<changefreq>${e.changeFrequency}</changefreq>\n<priority>${e.priority}</priority>\n${e.images
+          .map((src) => `<image:image>\n<image:loc>${escapeXml(SITE_URL + src)}</image:loc>\n</image:image>\n`)
+          .join("")}</url>`,
     )
     .join("\n");
   return xmlResponse(
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`,
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>`,
   );
 }
 

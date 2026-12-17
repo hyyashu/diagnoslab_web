@@ -9,6 +9,7 @@ import PatientReviews from "@/components/sections/PatientReviews.astro";
 import FaqCards from "@/components/sections/FaqCards.astro";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import { generalFaq } from "@/lib/faq";
+import PageJsonLd from "@/components/seo/PageJsonLd.astro";
 import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
 
 const metadata: PageMeta = {
@@ -37,6 +38,7 @@ const metadata: PageMeta = {
 /* DL.pen "About Us" (desktop and mobile). */
 ---
 <SiteLayout meta={metadata}>
+  <PageJsonLd type="AboutPage" meta={metadata} crumb="About us" path="/aboutUs/" />
   <AboutHero />
   <Journey />
   <WhyTrust />

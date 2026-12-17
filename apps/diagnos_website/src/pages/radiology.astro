@@ -9,12 +9,13 @@ import Faq from "@/components/sections/Faq.astro";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import { radiologyFaq } from "@/lib/faq";
 import { scanServices, whyPoints } from "@/features/radiology/content";
+import PageJsonLd from "@/components/seo/PageJsonLd.astro";
 import { pageUrl, ogDefaults, type PageMeta } from "@/lib/schema";
 
 const metadata: PageMeta = {
   title: "Radiology in Jamshedpur | Ultrasound, X-Ray, ECG, Echo",
   description:
-    `Ultrasound by a female radiologist, digital X-ray, ECG, 2D ECHO and PFT at Diagnos Lab, Sakchi. Reports in 1–2 hours. Ultrasound Mon–Sat.`,
+    `Ultrasound by a female radiologist, digital X-ray, ECG, 2D ECHO and PFT at Diagnos Lab, Sakchi. Ultrasound reports in 30 minutes, Mon–Sat.`,
   keywords: [
     "Radiology Services in Jamshedpur",
     "Ultrasound in Jamshedpur",
@@ -35,11 +36,12 @@ const metadata: PageMeta = {
 };
 ---
 <SiteLayout meta={metadata}>
+  <PageJsonLd meta={metadata} crumb="Radiology" path="/radiology/" />
   <ServicePageHero
     breadcrumb={[{ label: "Home", href: "/" }, { label: "Radiology" }]}
     eyebrow="Radiology in Jamshedpur · Walk-ins welcome"
-    title="Ultrasound, X-Ray, ECG, ECHO & PFT, with reports in 1–2 hours"
-    subtitle="Modern digital equipment, experienced radiologists and a dedicated female radiologist, all under one roof in Sakchi."
+    title="Ultrasound, X-Ray, ECG, ECHO & PFT, with same-day reports"
+    subtitle="Modern digital equipment and a female radiologist for every ultrasound, all under one roof in Sakchi."
     cta={{ label: "Book a scan", href: "#radiology-section" }}
     form={{ services: scanServices.map((s) => s.title) }}
   />

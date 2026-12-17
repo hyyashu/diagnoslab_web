@@ -136,7 +136,7 @@ export default function ScanCard({
       {/* Phones: compact row */}
       <div className="flex gap-3.5 rounded-[18px] border border-dl-line bg-white p-3 md:hidden">
         <div className="relative size-[88px] shrink-0 overflow-hidden rounded-[14px]">
-          <img src={scan.image} alt="" loading="lazy" decoding="async" className="object-cover" style={fill} />
+          <img src={scan.image} alt={`${scan.title} at Diagnos Lab, Jamshedpur`} loading="lazy" decoding="async" className="object-cover" style={fill} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center justify-between gap-2">

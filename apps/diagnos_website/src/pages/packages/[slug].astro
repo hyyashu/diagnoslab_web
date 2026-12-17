@@ -12,7 +12,8 @@ import CollectionSteps from "@/components/home/CollectionSteps.astro";
 import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPackageBySlug } from "@/lib/catalog";
-import { ORG_REF, breadcrumbSchema, detailMeta, pageUrl } from "@/lib/schema";
+import { packageNode } from "@/lib/catalogSchema";
+import { breadcrumbSchema, cardImagePath, detailMeta } from "@/lib/schema";
 import { packageDescription } from "@/lib/metaDescription";
 
 export function getStaticPaths() {
@@ -42,6 +43,7 @@ const meta = detailMeta({
     `${pkg.PackageName} price Jamshedpur`,
     ...(pkg.Categories ? pkg.Categories.split(", ") : []),
   ],
+  image: { url: cardImagePath("packages", pkg.Slug), alt: title },
 });
 
 const p = getPackageBySlug(slug)!;
@@ -55,21 +57,7 @@ const content = packageDetails[p.slug];
 const details = resolveDetails(listing, content);
 const item = bookingItem({ kind: "package", ...p });
 
-const packageSchema = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: `${pkg.PackageName} Health Package`,
-  url: pageUrl(`/packages/${pkg.Slug}/`),
-  description: pkg.Description,
-  offers: {
-    "@type": "Offer",
-    price: pkg.DiscountedPrice,
-    priceCurrency: "INR",
-    availability: "https://schema.org/InStock",
-    url: pageUrl(`/packages/${pkg.Slug}/`),
-  },
-  provider: ORG_REF,
-};
+const packageSchema = { "@context": "https://schema.org", ...packageNode(p) };
 
 const breadcrumb = breadcrumbSchema([
   ["Home", ""],

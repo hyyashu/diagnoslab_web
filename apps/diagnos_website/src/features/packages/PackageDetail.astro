@@ -5,11 +5,13 @@ import DetailLayout from "@/components/detail/DetailLayout.astro";
 import BookingAside from "@/components/detail/BookingAside.astro";
 import TitleCard from "@/components/detail/TitleCard.astro";
 import MobilePriceCard from "@/components/detail/MobilePriceCard.astro";
+import NameImage from "@/components/detail/NameImage.astro";
 import Preparation from "@/components/detail/Preparation.astro";
 import FaqCard from "@/components/detail/FaqCard.astro";
 import DetailStickyBar from "@/components/detail/DetailStickyBar.astro";
 import ProfileList from "@/components/detail/ProfileList.astro";
 import { detailCard, detailCardTitle, type BookingItem } from "@/components/detail/detailParts";
+import { cardName } from "@/lib/cardName";
 import EnquiryCard from "@/islands/EnquiryCard";
 import { discountPct, reportLabel } from "@/lib/format";
 import type { ResolvedDetails } from "@/features/packages/details";
@@ -86,6 +88,7 @@ const parameters = pkg.parameters;
       </section>
     )
   }
+  <NameImage kind="packages" slug={pkg.slug} alt={`${cardName(pkg.title)} health package at Diagnos Lab, Sakchi, Jamshedpur`} />
   <Preparation intro={d.prepIntro} introMobile={d.prepIntroMobile} steps={d.prep} />
   <EnquiryCard item={item} name={pkg.title} kind="package" className="flex md:hidden" idPrefix="enquiry-body" client:visible />
   <FaqCard items={d.faq} />

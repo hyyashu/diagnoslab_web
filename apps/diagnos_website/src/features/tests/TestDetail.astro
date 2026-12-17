@@ -4,11 +4,13 @@ import DetailLayout from "@/components/detail/DetailLayout.astro";
 import BookingAside from "@/components/detail/BookingAside.astro";
 import TitleCard from "@/components/detail/TitleCard.astro";
 import MobilePriceCard from "@/components/detail/MobilePriceCard.astro";
+import NameImage from "@/components/detail/NameImage.astro";
 import Preparation from "@/components/detail/Preparation.astro";
 import FaqCard from "@/components/detail/FaqCard.astro";
 import DetailStickyBar from "@/components/detail/DetailStickyBar.astro";
 import { bookingItem, detailCard, detailCardTitle, type DetailFact, type PrepStep } from "@/components/detail/detailParts";
 import Responsive from "@/components/ui/Responsive";
+import { cardName } from "@/lib/cardName";
 import EnquiryCard from "@/islands/EnquiryCard";
 import { labTestsFaq } from "@/lib/faq";
 import type { Test } from "@/lib/catalog";
@@ -152,6 +154,7 @@ const shortName = d?.shortName ?? test.title;
       </section>
     )
   }
+  <NameImage kind="tests" slug={test.slug} alt={`${cardName(test.title)} test at Diagnos Lab, Sakchi, Jamshedpur`} />
   <Preparation intro={prep.intro} introMobile={d?.prepIntroMobile} steps={prep.steps} />
   <EnquiryCard item={item} name={shortName} kind="test" className="flex md:hidden" idPrefix="enquiry-body" client:visible />
   <FaqCard items={d?.faq ?? labTestsFaq.filter((f) => !f.desktopOnly)} />

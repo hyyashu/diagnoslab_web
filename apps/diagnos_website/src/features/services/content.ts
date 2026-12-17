@@ -35,7 +35,7 @@ export const serviceGroups: ServiceGroup[] = [
   {
     id: "ultrasound",
     title: "Ultrasound (USG)",
-    subtitle: "Done and reported by MD radiologists, with a female radiologist available. Reports in 1–2 hours.",
+    subtitle: "Every scan is done by a female radiologist with an MD in Radiology. Reports in 30 minutes.",
     items: [
       { title: "Ultrasound scans", subtitle: "Abdomen, pelvis, KUB, thyroid, breast", icon: "scan-line", href: "/ultrasound-in-jamshedpur/" },
       ...pregnancyItems,
@@ -77,7 +77,7 @@ export const servicesFaq: FaqItem[] = [
   {
     question: "How fast will I get my reports?",
     answer:
-      "Most blood test reports are ready the same day, within 6 to 12 hours depending on the test. Ultrasound, X-Ray and ECG reports usually take 1–2 hours. Every report is sent to your WhatsApp automatically.",
+      "Most blood test reports are ready the same day, within 6 to 12 hours depending on the test. Ultrasound reports are ready within 30 minutes, and X-Ray and ECG reports usually take 1–2 hours. Every report is sent to your WhatsApp automatically.",
   },
   {
     question: "How do I book?",
@@ -87,8 +87,8 @@ export const servicesFaq: FaqItem[] = [
 
 export const servicesWhyPoints: WhyPoint[] = [
   { icon: "stethoscope", title: "Lab and imaging under one roof", text: "Blood tests, ultrasound, X-Ray, ECG, ECHO and PFT at one Sakchi centre." },
-  { icon: "user-round-check", title: "MD radiologists", text: "Scans done and reported by experienced doctors, with a female radiologist available." },
-  { icon: "clock-3", title: "Same-day reports", text: "Scans in 1–2 hours, most blood tests in 6–12 hours.", highlight: true },
+  { icon: "user-round-check", title: "MD radiologists", text: "Scans done and reported by experienced doctors, and every ultrasound by a female radiologist." },
+  { icon: "clock-3", title: "Same-day reports", text: "Ultrasound in 30 minutes, most blood tests in 6–12 hours.", highlight: true },
   { icon: "house", title: "Home sample collection", text: "Trained phlebotomists collect samples at your doorstep across Jamshedpur." },
   { icon: "message-circle", title: "Reports on WhatsApp", text: "Every report is sent to your WhatsApp automatically once ready." },
 ];

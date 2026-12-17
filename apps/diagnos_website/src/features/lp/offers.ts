@@ -4,6 +4,7 @@ import { PCPNDT_NOTICE } from "@/lib/contact";
 import { labTestsFaq, packagesFaq, ultrasoundFaq, type FaqItem } from "@/lib/faq";
 import { discountPct, isNoFasting, isOvernightFast, reportLabel, rupees } from "@/lib/format";
 import { packageDetails, type TestProfile } from "@/features/packages/details";
+import { ultrasoundPhotos } from "@/features/ultrasound/photos";
 import type { LpPhoto } from "./Gallery.astro";
 
 /* Every paid landing page is one of these. /lp/<slug>/ exists for:
@@ -182,18 +183,12 @@ const usgFacts: LpFact[] = [
   { label: "Doctor", value: "Female Radiologist" },
 ];
 
-const FEMALE_RADIOLOGIST_QUESTION = "Is there a female radiologist for ultrasound at Diagnos Lab?";
-
 const usgBase = {
   facts: usgFacts,
   atLab: true,
   homeCollection: false,
   notice: PCPNDT_NOTICE,
-  /* The landing pages promise a 30-minute report; the site's shared FAQ
-     still says 1–2 hours. */
-  faq: ultrasoundFaq
-    .filter((f) => !f.desktopOnly)
-    .map((f) => ({ ...f, answer: f.answer.replace("within 1–2 hours", "within 30 minutes") })),
+  faq: ultrasoundFaq.filter((f) => !f.desktopOnly),
 };
 
 /* One page per pregnancy scan: /lp/nt-scan/, /lp/growth-scan/, /lp/doppler-scan/. */
@@ -336,31 +331,15 @@ const campaigns: LpOffer[] = [
     metaDescription:
       "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report in 30 minutes. Monday to Saturday.",
     scanGroups: ultrasoundScanGroups,
-    /* The shared answer says a female radiologist is available on request;
-       she does every ultrasound, so this page says that. */
     faq: [
       {
         question: "Is sonography the same as ultrasound?",
         answer:
           "Yes. Sonography, ultrasound and USG are the same scan. At Diagnos Lab in Sakchi, a female MD radiologist does all ultrasound (sonography) scans, and reports are ready in 30 minutes.",
       },
-      ...usgBase.faq.map((f) =>
-        f.question === FEMALE_RADIOLOGIST_QUESTION
-          ? { ...f, answer: "Yes. A female radiologist (MD Radiology) does all our ultrasound scans." }
-          : f,
-      ),
+      ...usgBase.faq,
     ],
-    /* Photos live in public/images/ultrasound/ as 900px-wide WebP; the
-       slider shows them portrait (3:4). */
-    gallery: {
-      title: "Inside our Sakchi centre",
-      photos: [
-        { src: "/images/ultrasound/usg-room.webp", width: 900, height: 1200, alt: "Ultrasound scan room at Diagnos Lab, Sakchi" },
-        { src: "/images/ultrasound/usg-machine.webp", width: 900, height: 1200, alt: "GE ultrasound machine in the scan room" },
-        { src: "/images/ultrasound/waiting-area.webp", width: 900, height: 900, alt: "Reception and waiting area" },
-        { src: "/images/ultrasound/entrance.webp", width: 900, height: 1200, alt: "Diagnos Lab entrance, Sakchi" },
-      ],
-    },
+    gallery: { title: "Inside our Sakchi centre", photos: ultrasoundPhotos },
     topic: "Ultrasound",
     formChoices: ["Abdomen", "Pregnancy scan (any)", "Doppler scan", "Breast scan", "Not sure"],
   },

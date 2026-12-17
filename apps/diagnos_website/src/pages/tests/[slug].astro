@@ -10,7 +10,7 @@ import FaqJsonLd from "@/components/seo/FaqJsonLd.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { labTestsFaq } from "@/lib/faq";
 import { getTestBySlug } from "@/lib/catalog";
-import { ORG_REF, breadcrumbSchema, detailMeta, pageUrl } from "@/lib/schema";
+import { ORG_REF, cardImagePath, breadcrumbSchema, detailMeta, pageUrl } from "@/lib/schema";
 import { testDescription } from "@/lib/metaDescription";
 
 function toTitleCase(str: string) {
@@ -45,6 +45,7 @@ const meta = detailMeta({
     `${name} price Jamshedpur`,
     ...(test.Categories ?? []),
   ],
+  image: { url: cardImagePath("tests", t.slug), alt: `${name} test at Diagnos Lab, Jamshedpur` },
 });
 
 const content = testDetails[t.slug];
@@ -54,6 +55,7 @@ const testSchema = {
   "@type": "MedicalTest",
   name: toTitleCase(test.TestName),
   url: pageUrl(`/tests/${test.Slug}/`),
+  image: pageUrl(cardImagePath("tests", t.slug)),
   description: `${toTitleCase(test.TestName)} test available at Diagnos Lab, Sakchi Jamshedpur. Home sample collection and same-day digital reports.`,
   usedToDiagnose: test.Categories?.join(", ") ?? "",
   provider: ORG_REF,
