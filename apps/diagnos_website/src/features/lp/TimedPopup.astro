@@ -1,0 +1,71 @@
+---
+import type { ContactRequest } from "@/lib/contactSheet";
+
+interface Props {
+  request: ContactRequest;
+}
+
+/* Opens the page's contact sheet by itself after SECONDS. At most once per
+   visit, whichever landing pages are opened, and never for someone who is
+   already getting in touch: using a form, calling, on WhatsApp or in the
+   chat. */
+const { request } = Astro.props;
+---
+<div hidden data-timed-popup={JSON.stringify(request)}></div>
+
+<script>
+  import { capture } from "@/scripts/analytics";
+  import { CONTACT_EVENT, openContactSheet } from "@/lib/contactSheet";
+
+  const SECONDS = 15;
+  const KEY = "dl_timed_popup";
+
+  const el = document.querySelector<HTMLElement>("[data-timed-popup]");
+
+  const alreadyDone = () => {
+    try {
+      return sessionStorage.getItem(KEY) === "1";
+    } catch {
+      return false;
+    }
+  };
+
+  if (el && !alreadyDone()) {
+    /* Only seconds with the page on screen count. */
+    let seen = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      /* In a field since before this script ran, or in the chat: that is an
+         iframe, so its clicks don't reach this page. */
+      if (document.activeElement?.matches("input, select, textarea, iframe")) return done();
+      if (++seen < SECONDS) return;
+      done();
+      capture("timed_popup_shown");
+      openContactSheet(JSON.parse(el.dataset.timedPopup!));
+    }, 1000);
+
+    const onFocus = (e: FocusEvent) => {
+      if ((e.target as Element).matches("input, select, textarea")) done();
+    };
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('a[href^="tel:"], a[href*="wa.me"], a[href="#enquiry-form"]')) done();
+    };
+
+    function done() {
+      clearInterval(timer);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener(CONTACT_EVENT, done);
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {
+        /* Storage blocked: it can show again on the next page. */
+      }
+    }
+
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("click", onClick, true);
+    /* The visitor opened the sheet with a Book button. */
+    window.addEventListener(CONTACT_EVENT, done);
+  }
+</script>

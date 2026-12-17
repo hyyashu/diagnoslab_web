@@ -10,13 +10,15 @@ interface Props {
      tile behind it there. */
   tone?: "light" | "dark";
   priority?: boolean;
+  /* false on paid landing pages, so a tap on the logo never leaves the page. */
+  link?: boolean;
   class?: string;
 }
-const { tone = "light", priority = false, class: className = "" } = Astro.props;
+const { tone = "light", priority = false, link = true, class: className = "" } = Astro.props;
+const Tag = link ? "a" : "span";
 ---
-<a
-  href="/"
-  aria-label="Diagnos Lab home"
+<Tag
+  {...(link && { href: "/", "aria-label": "Diagnos Lab home" })}
   class={`inline-flex shrink-0 ${tone === "dark" ? "rounded-xl bg-white px-3 py-2" : ""} ${className}`}
 >
   <img
@@ -28,4 +30,4 @@ const { tone = "light", priority = false, class: className = "" } = Astro.props;
     decoding="async"
     class="h-11 w-[88px] object-cover md:h-14 md:w-28"
   />
-</a>
+</Tag>

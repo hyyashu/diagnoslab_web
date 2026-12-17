@@ -20,7 +20,7 @@ const { meta } = Astro.props;
   <slot name="head" slot="head" />
   <header class="border-b border-dl-line bg-white">
     <div class={`${shell} flex items-center gap-4 py-2.5 md:py-4`}>
-      <Logo priority />
+      <Logo priority link={false} />
       <span class="hidden items-center gap-1.5 text-sm sm:flex">
         <Star class="size-[15px] text-dl-star" fill="currentColor" aria-hidden="true" />
         <span class="font-bold text-dl-ink">4.9</span>

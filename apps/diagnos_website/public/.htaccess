@@ -51,4 +51,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^about-us/?$ /aboutUs/ [R=301,L]
   RewriteRule ^corporate-tieups/?$ /corporate/ [R=301,L]
   RewriteRule ^center-locator/?$ /contact-us/ [R=301,L]
+
+  # Short link for review requests (QR codes, WhatsApp, print): opens the
+  # Google review box for Diagnos Lab, Sakchi. 302, so browsers don't
+  # remember it and the target can change later.
+  RewriteRule ^reviewus/?$ https://search.google.com/local/writereview?placeid=ChIJK7tAjwjj9TkRc6IthQcJGEY [R=302,L,NC]
 </IfModule>

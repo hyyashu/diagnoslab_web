@@ -8,6 +8,7 @@ import { rupees } from "@/lib/format";
 type ContactSheetProps = {
   isOpen: boolean;
   onClose: () => void;
+  title?: string;
   /* The chip selected when the sheet opens. */
   topic?: ContactTopic;
   /* Set by the Book buttons: the test or package being booked, shown at
@@ -25,6 +26,7 @@ type ContactSheetProps = {
 };
 
 type SheetProps = Required<Pick<ContactSheetProps, "onClose">> & {
+  title?: string;
   initialTopic: ContactTopic;
   item?: ContactSheetProps["item"];
   sourceData?: ContactSheetProps["sourceData"];
@@ -81,6 +83,7 @@ export default function ContactSheetHost() {
     <ContactSheet
       isOpen={!!request}
       onClose={close}
+      title={request?.title}
       topic={request?.topic}
       item={request?.item}
       sourceData={request?.sourceData}
@@ -98,6 +101,7 @@ export default function ContactSheetHost() {
 function ContactSheet({
   isOpen,
   onClose,
+  title,
   topic: initialTopic = "Book a test",
   item,
   sourceData,
@@ -137,6 +141,7 @@ function ContactSheet({
       {/* Remounted on every open, so each visit starts with a clean form. */}
       <Sheet
         onClose={onClose}
+        title={title}
         initialTopic={initialTopic}
         item={item}
         sourceData={sourceData}
@@ -148,7 +153,7 @@ function ContactSheet({
   );
 }
 
-function Sheet({ onClose, initialTopic, item, sourceData, phoneHref, whatsappHref, choice }: SheetProps) {
+function Sheet({ onClose, title, initialTopic, item, sourceData, phoneHref, whatsappHref, choice }: SheetProps) {
   /* A fixed id: there is one sheet per page, and Preact 11 numbers useId
      from the same seed in every Astro island, so ids would collide. */
   const titleId = "contact-sheet-title";
@@ -202,7 +207,7 @@ function Sheet({ onClose, initialTopic, item, sourceData, phoneHref, whatsappHre
 
       <div className="flex items-center gap-3">
         <h2 id={titleId} className="flex-1 font-display text-[22px] font-extrabold tracking-[-0.02em] text-dl-ink">
-          {item ? "Book" : "Contact us"}
+          {title ?? (item ? "Book" : "Contact us")}
         </h2>
         <button
           type="button"

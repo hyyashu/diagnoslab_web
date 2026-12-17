@@ -20,6 +20,8 @@ import ScanCards from "@/features/lp/ScanCards.astro";
 import ScanAccordion from "@/features/lp/ScanAccordion.astro";
 import ReviewsRow from "@/features/lp/ReviewsRow.astro";
 import VisitSakchi from "@/features/lp/VisitSakchi.astro";
+import { timedRequest } from "@/features/lp/booking";
+import TimedPopup from "@/features/lp/TimedPopup.astro";
 import { getOffers, type LpOffer } from "@/features/lp/offers";
 
 /* One template for every paid landing page; see features/lp/offers.ts for
@@ -42,7 +44,8 @@ const metadata: PageMeta = {
 
 /* The title minus its place, e.g. "Vitamin D Test"; topic has catalogue typos. */
 const what = offer.title.replace(/ in (Sakchi, )?Jamshedpur$/, "");
-const wa = whatsappHref(`Hi Diagnos Lab, I want to book: ${what}. Please share the price and available slots.`);
+const whatsappText = `Hi Diagnos Lab, I want to book: ${what}. Please share the price and available slots.`;
+const wa = whatsappHref(whatsappText);
 
 /* Hero */
 const off = offer.price && offer.originalPrice ? discountPct(offer.price, offer.originalPrice) : 0;
@@ -402,4 +405,6 @@ const faq = offer.faq.map((f) => ({ ...f, answer: f.answer.replaceAll(MAIN_PHONE
       Book
     </a>
   </nav>
+
+  <TimedPopup request={timedRequest(offer, what, whatsappText, book)} />
 </AdsLayout>

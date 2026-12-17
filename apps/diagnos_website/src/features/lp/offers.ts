@@ -1,3 +1,4 @@
+import type { LeadItem } from "@/lib/leadMeta";
 import { getPackageBySlug, getPackages, getTestBySlug, getTests, pregnancyScans, ultrasoundScans } from "@/lib/catalog";
 import { PCPNDT_NOTICE } from "@/lib/contact";
 import { labTestsFaq, packagesFaq, ultrasoundFaq, type FaqItem } from "@/lib/faq";
@@ -49,6 +50,9 @@ export type LpOffer = {
   scanGroups?: { title: string; scans: LpScan[] }[];
   /* Photo slider under the hero. */
   gallery?: { title: string; photos: LpPhoto[] };
+  /* The catalogue test or package the page sells, sent with a lead from
+     the booking pop-up. */
+  booking?: LeadItem;
   /* What the call-back form sends as the lead's contact topic. */
   topic: string;
   /* Optional "Which scan?" choices in the call-back form. The lead's topic
@@ -124,6 +128,7 @@ function packageOffer(slug: string, over: Partial<LpOffer> = {}): LpOffer | unde
           .split(",")
           .map((c) => c.trim())
           .filter(Boolean),
+    booking: { kind: "package", title: p.title, price: p.price },
     topic: p.title,
     homeCollection: false,
     faq: d?.faq ?? packagesFaq.filter((f) => !f.desktopOnly),
@@ -149,6 +154,7 @@ function testOffer(slug: string, over: Partial<LpOffer> = {}): LpOffer | undefin
       { label: "Report", value: reportValue(t.reporting) },
       homeCollectionFact,
     ],
+    booking: { kind: "test", title: t.title, price: t.price },
     topic: t.title,
     homeCollection: false,
     faq: labTestsFaq.filter((f) => !f.desktopOnly),
@@ -175,6 +181,8 @@ const usgFacts: LpFact[] = [
   { label: "Where", value: "Sakchi" },
   { label: "Doctor", value: "Female Radiologist" },
 ];
+
+const FEMALE_RADIOLOGIST_QUESTION = "Is there a female radiologist for ultrasound at Diagnos Lab?";
 
 const usgBase = {
   facts: usgFacts,
@@ -241,7 +249,7 @@ const ultrasoundScanGroups: LpOffer["scanGroups"] = [
     scans: [
       usgScan("nt-scan"),
       {
-        title: "Anomaly Scan (Single & Twins)",
+        title: "Anomaly Scan / Level 2 (Single & Twins)",
         description:
           "The detailed scan at 18–22 weeks that checks the baby's brain, spine, heart, face, limbs and organs, along with the placenta and amniotic fluid. For twins, each baby is checked.",
         preparation: "No fasting. Bring your earlier scan reports",
@@ -275,13 +283,13 @@ const ultrasoundScanGroups: LpOffer["scanGroups"] = [
       usgScan("thyroid"),
       usgScan("breast"),
       {
-        title: "Carotid Doppler",
+        title: "Colour Doppler – Carotid",
         description:
           "Checks blood flow in the carotid arteries of the neck for narrowing or plaque, often advised for dizziness, high blood pressure or stroke risk.",
         preparation: "No special preparation needed",
       },
       {
-        title: "Limb Doppler (Upper / Lower)",
+        title: "Colour Doppler – Limb",
         description:
           "Checks blood flow in the arteries and veins of the arms or legs, for clots, varicose veins, swelling, or leg pain on walking.",
         preparation: "No special preparation needed",
@@ -324,10 +332,24 @@ const campaigns: LpOffer[] = [
     eyebrow: "Trusted in Jamshedpur since 2010",
     title: "Ultrasound (USG) in Sakchi, Jamshedpur",
     subtitle: "",
-    metaTitle: "Ultrasound (USG) in Jamshedpur",
+    metaTitle: "Ultrasound & Sonography (USG) in Sakchi, Jamshedpur",
     metaDescription:
       "Book an ultrasound at Diagnos Lab, Sakchi, Jamshedpur. Female MD radiologist, report in 30 minutes. Monday to Saturday.",
     scanGroups: ultrasoundScanGroups,
+    /* The shared answer says a female radiologist is available on request;
+       she does every ultrasound, so this page says that. */
+    faq: [
+      {
+        question: "Is sonography the same as ultrasound?",
+        answer:
+          "Yes. Sonography, ultrasound and USG are the same scan. At Diagnos Lab in Sakchi, a female MD radiologist does all ultrasound (sonography) scans, and reports are ready in 30 minutes.",
+      },
+      ...usgBase.faq.map((f) =>
+        f.question === FEMALE_RADIOLOGIST_QUESTION
+          ? { ...f, answer: "Yes. A female radiologist (MD Radiology) does all our ultrasound scans." }
+          : f,
+      ),
+    ],
     /* Photos live in public/images/ultrasound/ as 900px-wide WebP; the
        slider shows them portrait (3:4). */
     gallery: {

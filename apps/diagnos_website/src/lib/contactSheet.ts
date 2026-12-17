@@ -12,6 +12,8 @@ export const contactTopics = ["Book a test", "Home collection", "Reports", "Radi
 export type ContactTopic = (typeof contactTopics)[number];
 
 export type ContactRequest = {
+  /* The heading. Default "Book" with an item, else "Contact us". */
+  title?: string;
   /* The chip selected when the sheet opens. Default "Book a test". */
   topic?: ContactTopic;
   /* The test or package being booked, shown at the top of the sheet. */
